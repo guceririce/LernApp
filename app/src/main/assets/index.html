@@ -1,0 +1,2373 @@
+<!DOCTYPE html>
+<html lang="de">
+<head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+    <title>IU Academy & Syntea Trainer – Agile Softwareentwicklung</title>
+    <!-- Tailwind CSS -->
+    <script src="https://cdn.tailwindcss.com"></script>
+    <!-- Google Font: Inter -->
+    <link rel="preconnect" href="https://fonts.googleapis.com" />
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+    <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800&display=swap" rel="stylesheet" />
+    <!-- PDF.js (Text aus PDFs lesen) -->
+    <script src="https://cdnjs.cloudflare.com/ajax/libs/pdf.js/3.11.174/pdf.min.js"></script>
+    <script>
+        pdfjsLib.GlobalWorkerOptions.workerSrc =
+          'https://cdnjs.cloudflare.com/ajax/libs/pdf.js/3.11.174/pdf.worker.min.js';
+    </script>
+    <script>
+        tailwind.config = {
+          darkMode: 'class',
+          theme: {
+            extend: {
+              fontFamily: {
+                sans: ['Inter', 'system-ui', 'sans-serif'],
+              },
+              colors: {
+                iu: {
+                  50: '#eef4ff',
+                  100: '#d9e6ff',
+                  500: '#2563eb',
+                  600: '#1d4ed8',
+                  700: '#1e40af',
+                  900: '#0f172a',
+                }
+              }
+            }
+          }
+        };
+    </script>
+    <style>
+        /* Schritt 1: Abstand für Statusleiste */
+        body {
+          padding-top: env(safe-area-inset-top, 0px);
+        }
+
+        body {
+          font-family: 'Inter', system-ui, sans-serif;
+        }
+        /* Dezent angepasste Scrollbars */
+        ::-webkit-scrollbar {
+          width: 6px;
+          height: 6px;
+        }
+        ::-webkit-scrollbar-track {
+          background: transparent;
+        }
+        ::-webkit-scrollbar-thumb {
+          background: rgba(148, 163, 184, 0.35);
+          border-radius: 9999px;
+        }
+        ::-webkit-scrollbar-thumb:hover {
+          background: rgba(148, 163, 184, 0.6);
+        }
+    </style>
+</head>
+<body class="bg-slate-50 text-slate-900 dark:bg-slate-950 dark:text-slate-100 antialiased selection:bg-blue-600 selection:text-white">
+<div id="app" class="min-h-screen flex flex-col"></div>
+
+<script>
+    // =========================================================================
+    // KONFIGURATION & STORAGE
+    // =========================================================================
+    const AI_PROXY_URL = '';
+    const PASS_PERCENT = 50;
+    const STORAGE_KEY = 'iu_agile_trainer_state_v2';
+    const EXAM_SC_COUNT = 11;
+    const EXAM_OPEN_COUNT = 9;
+
+    const COURSE_DATA = [
+      {
+        id: 'L1',
+        number: 1,
+        title: 'Merkmale und Prinzipien von Agilität',
+        subtitle: 'Herausforderungen, Unsicherheit, Klassisch vs. Agil & Agiles Manifest',
+        sections: [
+          {
+            id: '1.1',
+            title: '1.1 Herausforderungen der Softwareentwicklung',
+            readingTime: '2 Min.',
+            summary: [
+              'Moderne Softwaresysteme wachsen kontinuierlich in Umfang und Komplexität (gemessen in Lines of Code – LoC), was Fehleranfälligkeit und Projektrisiko erhöht (vgl. Standish Group CHAOS Report).',
+              'Verkürzte Produktlebenszyklen, Globalisierung und neue Technologien führen dazu, dass sich Markt- und Kundenanforderungen während der Laufzeit laufend verändern.',
+              'Fachbereiche können zu Beginn oft noch nicht alle Anforderungen vollständig benennen – viele präzisieren sich erst durch sichtbare Zwischenergebnisse.',
+              'Gleichzeitig steigt der Druck nach schneller Auslieferung (Time-to-Market) bei gleichbleibend hoher Qualität und Betriebssicherheit.'
+            ],
+            keyTakeaway: 'Drei Haupttreiber überfordern starre Pläne: steigende Komplexität (LoC), ständige Änderungen und hohes Release-Tempo bei hoher Qualität.',
+            formulaOrRule: 'Spannungsdreieck: Hohes Tempo × Hohe Komplexität × Unklare Anforderungen → iteratives Feedback statt starrer Vorabplanung.',
+            mcQuestions: [
+              {
+                id: '1.1-mc1',
+                difficulty: 'Leicht',
+                points: 3,
+                question: 'Warum lassen sich Anforderungen in modernen Softwareprojekten zu Projektbeginn oft nicht vollständig und endgültig spezifizieren?',
+                options: [
+                  'Weil Lasten- und Pflichtenhefte gesetzlich nicht mehr zulässig sind.',
+                  'Weil Fachbereiche Anforderungen häufig erst anhand sichtbarer Zwischenergebnisse präzisieren können und sich Marktbedingungen laufend ändern.',
+                  'Weil moderne Anwendungen deutlich weniger Lines of Code (LoC) umfassen als frühere Systeme.',
+                  'Weil Fehler in Produktivsystemen heute kaum noch wirtschaftliche Auswirkungen haben.'
+                ],
+                correctIndex: 1,
+                explanation: 'Anforderungen reifen oft erst durch konkretes Feedback an Zwischenständen; zudem verändern Markt und Technologie die Rahmenbedingungen.'
+              },
+              {
+                id: '1.1-mc2',
+                difficulty: 'Mittel',
+                points: 3,
+                question: 'Welche Aussage beschreibt die Erkenntnisse des Standish Group CHAOS Reports im Kontext von Softwareprojekten treffend?',
+                options: [
+                  'Nahezu 100 % aller Softwareprojekte werden im Zeit- und Budgetrahmen abgeschlossen.',
+                  'Ein erheblicher Anteil von IT-Projekten endet verspätet, über Budget, mit reduziertem Umfang oder scheitert komplett.',
+                  'Nur Projekte unter 10.000 Lines of Code sind von Terminüberschreitungen betroffen.',
+                  'Der CHAOS Report belegt, dass längere Vorabplanungen alle Projektrisiken eliminieren.'
+                ],
+                correctIndex: 1,
+                explanation: 'Der CHAOS Report zeigt über Jahre hinweg hohe Quoten an Projekten mit Termin-, Budget- oder Scope-Problemen sowie Projektabbrüchen.'
+              }
+            ],
+            openQuestion: {
+              id: '1.1-open1',
+              points: 6,
+              question: 'Nenne drei zentrale Herausforderungen moderner Softwareentwicklung aus Abschnitt 1.1 und erläutere jeweils kurz, warum sie klassische Vorgehensmodelle unter Druck setzen.',
+              modelAnswer: '1. Steigende Komplexität & Größe (LoC): Große Systeme sind schwer vollständig im Voraus durchplanbar.\n2. Ständige Änderungen (Markt, Technologie, Anforderungen): Späte Änderungen führen in sequenziellen Modellen zu teurer Nacharbeit.\n3. Hohe Auslieferungsgeschwindigkeit bei hoher Qualität: Lange Phasen verzögern Releases, während Qualitätsmängel teure Ausfälle verursachen.',
+              rubric: [
+                '2 Punkte: Herausforderung Komplexität/Systemgröße inkl. Begründung',
+                '2 Punkte: Herausforderung Änderungsdynamik inkl. Begründung',
+                '2 Punkte: Herausforderung Auslieferungsgeschwindigkeit vs. Qualität inkl. Begründung'
+              ]
+            }
+          },
+          {
+            id: '1.2',
+            title: '1.2 Unsicherheit & Five Orders of Ignorance',
+            readingTime: '3 Min.',
+            summary: [
+              'Nach Phillip G. Armour ist Softwareentwicklung primär ein Prozess der Wissenserlangung und Wissensspeicherung in ausführbarer Form.',
+              'Armour unterscheidet fünf Stufen des Nichtwissens (Five Orders of Ignorance – 0th bis 4th Order).',
+              'Während bekanntes Wissen (0th Order) und bekannte Wissenslücken (1st Order) noch planbar sind, bergen unbekannte Wissenslücken (2nd Order: „Wir wissen nicht, was wir nicht wissen“) die größten Risiken.',
+              'Agile Methoden reduzieren diese Unsicherheit durch kurze Iterationen, Prototypen/Spikes und frühes Feedback.'
+            ],
+            keyTakeaway: '0th: Bekanntes Wissen | 1st: Bekanntes Nichtwissen | 2nd: Unbekanntes Nichtwissen (größtes Risiko!) | 3rd: Fehlender Lernprozess | 4th: Meta-Nichtwissen.',
+            formulaOrRule: 'Five Orders of Ignorance (Armour): 0th (Known Knowns) → 1st (Known Unknowns) → 2nd (Unknown Unknowns) → 3rd (Lack of Process) → 4th (Meta-Ignorance).',
+            mcQuestions: [
+              {
+                id: '1.2-mc1',
+                difficulty: 'Mittel',
+                points: 3,
+                question: 'Welche Stufe der „Five Orders of Ignorance“ nach Phillip G. Armour beschreibt den Zustand „Ich weiß nicht, dass ich etwas nicht weiß“ (Unknown Unknowns)?',
+                options: [
+                  '0th Order of Ignorance',
+                  '1st Order of Ignorance',
+                  '2nd Order of Ignorance',
+                  '4th Order of Ignorance'
+                ],
+                correctIndex: 2,
+                explanation: 'Die 2nd Order of Ignorance bezeichnet unbekannte Wissenslücken, die erst im Verlauf der Umsetzung sichtbar werden.'
+              },
+              {
+                id: '1.2-mc2',
+                difficulty: 'Schwer',
+                points: 3,
+                question: 'Wie begegnet agile Softwareentwicklung der 2nd Order of Ignorance am wirksamsten?',
+                options: [
+                  'Durch eine möglichst detaillierte 12-monatige Spezifikationsphase vor der ersten Codezeile.',
+                  'Durch kurze Iterationen, frühe lauffähige Inkremente und schnelles Feedback von Nutzern und Stakeholdern.',
+                  'Durch Verzicht auf Tests, um schneller Code zu produzieren.',
+                  'Durch vollständige Auslagerung der Anforderungsanalyse an externe Berater.'
+                ],
+                correctIndex: 1,
+                explanation: 'Kurze Feedbackschleifen decken unbekannte Wissenslücken früh auf, solange Anpassungen noch günstig sind.'
+              }
+            ],
+            openQuestion: {
+              id: '1.2-open1',
+              points: 6,
+              question: 'Erkläre den Unterschied zwischen der 1st Order of Ignorance und der 2nd Order of Ignorance nach Armour anhand eines kurzen Beispiels aus einem Softwareprojekt.',
+              modelAnswer: '• 1st Order of Ignorance (bekanntes Nichtwissen): Das Team weiß, was ihm fehlt (z. B. offene API-Spezifikation eines Zahlungsanbieters).\n• 2nd Order of Ignorance (unbekanntes Nichtwissen): Das Team weiß nicht einmal, dass eine Wissenslücke besteht (z. B. übersehene Compliance-Regel, die erst beim Review auffällt).',
+              rubric: [
+                '3 Punkte: Definition + Beispiel zur 1st Order of Ignorance',
+                '3 Punkte: Definition + Beispiel zur 2nd Order of Ignorance'
+              ]
+            }
+          },
+          {
+            id: '1.3',
+            title: '1.3 Klassische vs. Agile Vorgehensmodelle',
+            readingTime: '2 Min.',
+            summary: [
+              'Klassische Modelle (Wasserfall, V-Modell) arbeiten plangetrieben und sequenziell durch Phasen.',
+              'Im klassischen Vorgehen ist der Scope meist fixiert, während Zeit und Kosten bei Änderungen unter Druck geraten.',
+              'Agile Modelle arbeiten iterativ und inkrementell: Timeboxing (Zeit) und Teamkapazität (Kosten) bleiben stabil, der Funktionsumfang wird flexibel nach Wert gesteuert.',
+              'Die Stacey-Matrix ordnet Projekte nach Anforderungs- und Technologieunsicherheit ein.'
+            ],
+            keyTakeaway: 'Klassisch: Scope fix, Zeit/Kosten variabel | Agil: Zeit & Teamkapazität fix (Timeboxing), Scope flexibel nach Wert.',
+            formulaOrRule: 'Stacey-Matrix: Geringe Unsicherheit → Klassisch/Planbasiert | Hohe Unsicherheit bei Anforderungen & Technik → Agil/Empirisch.',
+            mcQuestions: [
+              {
+                id: '1.3-mc1',
+                difficulty: 'Leicht',
+                points: 3,
+                question: 'Welche Parameter werden in der agilen Softwareentwicklung im Vergleich zum klassischen Wasserfallmodell typischerweise fixiert?',
+                options: [
+                  'Der vollständige Funktionsumfang (Scope) ist fix, Zeit und Budget sind beliebig variabel.',
+                  'Zeit (Timeboxing) und Teamgröße/Kosten sind fix, der Funktionsumfang wird flexibel nach Wert priorisiert.',
+                  'Alle drei Größen (Zeit, Kosten, Umfang) sind unveränderlich eingefroren.',
+                  'Weder Zeit noch Budget noch Umfang werden geplant.'
+                ],
+                correctIndex: 1,
+                explanation: 'Feste Sprints (Timeboxing) und stabile Teams geben Planbarkeit, während das Backlog laufend nach Wert priorisiert wird.'
+              },
+              {
+                id: '1.3-mc2',
+                difficulty: 'Mittel',
+                points: 3,
+                question: 'Für welche Projektumgebung eignet sich ein agiles Vorgehensmodell laut Stacey-Matrix besonders?',
+                options: [
+                  'Für Projekte im Bereich „Einfach“, bei denen alle Anforderungen und Technologien zu 100 % bekannt und stabil sind.',
+                  'Für Projekte im „Komplexen“ Bereich, in dem sowohl Anforderungen als auch technologische Lösungswege mit Unsicherheit behaftet sind.',
+                  'Ausschließlich für Projekte ohne jeglichen Kundenkontakt.',
+                  'Für Projekte im Bereich „Chaos“, in denen keinerlei Regeln gelten.'
+                ],
+                correctIndex: 1,
+                explanation: 'Im komplexen Bereich der Stacey-Matrix sind Zusammenhänge erst im Nachhinein klar – iteratives, empirisches Vorgehen passt hier ideal.'
+              }
+            ],
+            openQuestion: {
+              id: '1.3-open1',
+              points: 6,
+              question: 'Vergleiche das klassische Wasserfallmodell und ein agiles Vorgehensmodell anhand von drei Kriterien (z. B. Umgang mit Änderungen, Auslieferung, Planung).',
+              modelAnswer: '1. Änderungen: Wasserfall regelt Änderungen über formale Change Requests; agil nutzt Änderungen für höheren Kundennutzen.\n2. Auslieferung: Wasserfall liefert spät ein Gesamtsystem; agil liefert regelmäßig lauffähige Inkremente.\n3. Planung: Wasserfall plant langfristig im Voraus; agil plant rollierend (grob vs. Sprint-nah).',
+              rubric: [
+                '2 Punkte: Kriterium 1 sauber verglichen',
+                '2 Punkte: Kriterium 2 sauber verglichen',
+                '2 Punkte: Kriterium 3 sauber verglichen'
+              ]
+            }
+          },
+          {
+            id: '1.4',
+            title: '1.4 Das Agile Manifest & Agile Prinzipien',
+            readingTime: '3 Min.',
+            summary: [
+              'Das Agile Manifest (2001) definiert vier Wertepaare: Individuen & Interaktionen > Prozesse & Werkzeuge; Funktionierende Software > umfassende Dokumentation; Zusammenarbeit mit dem Kunden > Vertragsverhandlung; Reagieren auf Veränderung > Befolgen eines Plans.',
+              'Die rechten Werte sind nicht wertlos, werden aber den linken Werten untergeordnet.',
+              '12 Prinzipien konkretisieren den Alltag (u. a. frühe & kontinuierliche Auslieferung, nachhaltiges Tempo, regelmäßige Retrospektiven).',
+              'Ergänzend betonen wirtschaftliche Prinzipien (z. B. Rubin) Wertschöpfung, validiertes Lernen und Fluss.'
+            ],
+            keyTakeaway: 'Agilität heißt nicht „keine Dokumentation oder Planung“, sondern gezielte Priorisierung von Menschen, lauffähiger Software, Kundennähe und Anpassungsfähigkeit.',
+            formulaOrRule: '4 Werte: Menschen > Prozesse | Lauffähige Software > Doku | Kundenzusammenarbeit > Verträge | Veränderung > Plan.',
+            mcQuestions: [
+              {
+                id: '1.4-mc1',
+                difficulty: 'Leicht',
+                points: 3,
+                question: 'Welches Wertepaar gehört zu den vier Leitsätzen des Agilen Manifests?',
+                options: [
+                  'Umfassende Dokumentation mehr als funktionierende Software',
+                  'Individuen und Interaktionen mehr als Prozesse und Werkzeuge',
+                  'Strikte Vertragserfüllung mehr als Zusammenarbeit mit dem Kunden',
+                  'Befolgen eines Plans mehr als Reagieren auf Veränderung'
+                ],
+                correctIndex: 1,
+                explanation: 'Individuen und Interaktionen stehen höher als Prozesse und Werkzeuge.'
+              },
+              {
+                id: '1.4-mc2',
+                difficulty: 'Mittel',
+                points: 3,
+                question: 'Welche Aussage zur Rolle von Dokumentation und Planung im Agilen Manifest ist korrekt?',
+                options: [
+                  'Dokumentation und Planung sind in agilen Projekten vollständig verboten.',
+                  'Die rechten Werte (Dokumentation, Prozesse, Verträge, Pläne) haben durchaus Wert, werden aber den linken Werten untergeordnet.',
+                  'Dokumentation darf nur nach Abschluss des gesamten Projekts erstellt werden.',
+                  'Das Agile Manifest enthält ausschließlich Regeln für Java-Entwickler.'
+                ],
+                correctIndex: 1,
+                explanation: 'Die Werte rechts haben Wert, werden im Konfliktfall aber niedriger gewichtet als die Werte links.'
+              }
+            ],
+            openQuestion: {
+              id: '1.4-open1',
+              points: 8,
+              question: 'Nenne alle vier Wertepaare des Agilen Manifests und erkläre kurz, warum die rechten Bestandteile trotzdem nicht völlig ignoriert werden dürfen.',
+              modelAnswer: '1. Individuen und Interaktionen > Prozesse und Werkzeuge\n2. Funktionierende Software > umfassende Dokumentation\n3. Zusammenarbeit mit dem Kunden > Vertragsverhandlung\n4. Reagieren auf Veränderung > Befolgen eines Plans\nBegründung: Architektur-/Betriebsdoku, Verträge, Tools und Pläne sichern Nachvollziehbarkeit, Rechtssicherheit und Orientierung – dürfen aber nicht bremsen.',
+              rubric: [
+                '4 Punkte: Alle 4 Wertepaare korrekt benannt',
+                '4 Punkte: Nachvollziehbare Begründung zur Rolle der rechten Seite'
+              ]
+            }
+          }
+        ]
+      },
+      {
+        id: 'L2',
+        number: 2,
+        title: 'Agile Softwareentwicklung mit Scrum',
+        subtitle: 'Rollen, Events, Artefakte, DoR/DoD, Velocity, Burn-Down & Kanban',
+        sections: [
+          {
+            id: '2.1',
+            title: '2.1 Scrum-Rollen & Verantwortlichkeiten',
+            readingTime: '2 Min.',
+            summary: [
+              'Scrum stützt sich auf Empirie (Transparenz, Überprüfung, Anpassung) in iterativen Sprints.',
+              'Drei Verantwortlichkeiten bilden das Scrum Team: Product Owner (PO), Scrum Master (SM) und Developers (Entwicklungsteam).',
+              'Der PO verantwortet Produktwert und Product-Backlog-Reihenfolge („Was“ & „Warum“).',
+              'Der SM coacht Team/Organisation, fördert Scrum und beseitigt Hindernisse (Impediments); die Developers setzen selbstorganisiert und cross-funktional um („Wie“).'
+            ],
+            keyTakeaway: 'PO = Wert & Backlog-Priorität | Developers = Selbstorganisierte Umsetzung | Scrum Master = Prozess-Coach & Impediment-Löser.',
+            formulaOrRule: 'Empirie in Scrum: Transparenz + Überprüfung + Anpassung.',
+            mcQuestions: [
+              {
+                id: '2.1-mc1',
+                difficulty: 'Leicht',
+                points: 3,
+                question: 'Wer trägt in Scrum die alleinige Verantwortung für die fachliche Priorisierung des Product Backlogs und die Maximierung des Produktwerts?',
+                options: [
+                  'Der Scrum Master',
+                  'Der Product Owner',
+                  'Der Projektleiter außerhalb des Teams',
+                  'Der Dienstälteste im Entwicklungsteam'
+                ],
+                correctIndex: 1,
+                explanation: 'Der Product Owner priorisiert das Product Backlog und maximiert den Produktwert.'
+              },
+              {
+                id: '2.1-mc2',
+                difficulty: 'Mittel',
+                points: 3,
+                question: 'Welche Aussage beschreibt die Aufgabe des Scrum Masters korrekt?',
+                options: [
+                  'Er weist den Entwicklern täglich ihre konkreten Programmieraufgaben zu.',
+                  'Er entscheidet über das Budget und genehmigt Urlaubsanträge als disziplinarischer Vorgesetzter.',
+                  'Er unterstützt das Team als Servant Leader/Coach, beseitigt Hindernisse (Impediments) und fördert die Einhaltung von Scrum.',
+                  'Er schreibt die Abnahmetests für den Product Owner.'
+                ],
+                correctIndex: 2,
+                explanation: 'Der Scrum Master coacht das Scrum-Vorgehen und hilft, Hindernisse aus dem Weg zu räumen.'
+              }
+            ],
+            openQuestion: {
+              id: '2.1-open1',
+              points: 6,
+              question: 'Grenze die drei Scrum-Rollen (Product Owner, Scrum Master, Entwicklungsteam) anhand ihrer Kernaufgaben voneinander ab.',
+              modelAnswer: '• Product Owner: Maximiert Produktwert und priorisiert das Product Backlog.\n• Entwicklungsteam: Cross-funktional & selbstorganisiert, plant und baut das Inkrement.\n• Scrum Master: Coacht Scrum-Verständnis und Zusammenarbeit, beseitigt Impediments.',
+              rubric: [
+                '2 Punkte: Product Owner korrekt beschrieben',
+                '2 Punkte: Entwicklungsteam korrekt beschrieben',
+                '2 Punkte: Scrum Master korrekt beschrieben'
+              ]
+            }
+          },
+          {
+            id: '2.2',
+            title: '2.2 Sprints & Scrum-Events (Timeboxing)',
+            readingTime: '3 Min.',
+            summary: [
+              'Der Sprint ist eine feste Timebox (max. 1 Monat), in der ein nutzbares Inkrement entsteht.',
+              'Sprint Planning legt Sprint-Ziel, ausgewählte Backlog-Items und den Umsetzungsplan fest.',
+              'Daily Scrum (max. 15 Min.) dient der täglichen Synchronisation der Entwickler Richtung Sprint-Ziel.',
+              'Sprint Review prüft das Inkrement mit Stakeholdern; die Sprint Retrospective verbessert Zusammenarbeit und Prozesse.'
+            ],
+            keyTakeaway: 'Review = Produkt & Stakeholder-Feedback | Retrospektive = Arbeitsweise, Tools & Team-Zusammenarbeit.',
+            formulaOrRule: 'Timebox-Richtwerte (4-Wochen-Sprint): Planning max. 8h | Daily max. 15m | Review max. 4h | Retrospektive max. 3h.',
+            mcQuestions: [
+              {
+                id: '2.2-mc1',
+                difficulty: 'Leicht',
+                points: 3,
+                question: 'Was ist der Hauptzweck des Daily Scrums (maximal 15 Minuten)?',
+                options: [
+                  'Detaillierter Statusbericht der Entwickler an den Scrum Master und das Management.',
+                  'Tägliche Synchronisation des Entwicklungsteams zur Überprüfung des Fortschritts zum Sprint-Ziel und Planung der nächsten 24 Stunden.',
+                  'Aufnahme neuer Kundenwünsche direkt in das laufende Sprint Backlog.',
+                  'Bewertung der individuellen Leistung jedes Teammitglieds.'
+                ],
+                correctIndex: 1,
+                explanation: 'Das Daily Scrum richtet den Tagesplan der Entwickler auf das Sprint-Ziel aus.'
+              },
+              {
+                id: '2.2-mc2',
+                difficulty: 'Mittel',
+                points: 3,
+                question: 'Worin liegt der wesentliche Unterschied zwischen Sprint Review und Sprint Retrospektive?',
+                options: [
+                  'Im Review prüft das Team das Produktinkrement gemeinsam mit Stakeholdern; in der Retrospektive reflektiert das Scrum Team seine interne Arbeitsweise und Zusammenarbeit.',
+                  'Das Review findet täglich statt, die Retrospektive nur einmal im Jahr.',
+                  'In der Retrospektive werden neue User Stories geschätzt, im Review werden Bugs behoben.',
+                  'Beide Begriffe bezeichnen dasselbe Meeting.'
+                ],
+                correctIndex: 0,
+                explanation: 'Review fokussiert das Produkt mit Stakeholdern, Retrospektive den Prozess im Scrum Team.'
+              }
+            ],
+            openQuestion: {
+              id: '2.2-open1',
+              points: 6,
+              question: 'Erkläre den Begriff „Timeboxing“ in Scrum und nenne für die vier Events innerhalb eines Sprints jeweils den zentralen Zweck.',
+              modelAnswer: 'Timeboxing = feste Höchstdauer für ein Event oder einen Sprint.\n1. Sprint Planning: Sprint-Ziel, Auswahl & Umsetzungsplan.\n2. Daily Scrum: Tägliche Abstimmung Richtung Sprint-Ziel.\n3. Sprint Review: Inkrement zeigen, Stakeholder-Feedback, Backlog abgleichen.\n4. Sprint Retrospektive: Zusammenarbeit & Prozess verbessern.',
+              rubric: [
+                '2 Punkte: Timeboxing korrekt erklärt',
+                '4 Punkte: Alle vier Events mit Zweck benannt (je 1 Punkt)'
+              ]
+            }
+          },
+          {
+            id: '2.3',
+            title: '2.3 Artefakte, Definition of Ready & Definition of Done',
+            readingTime: '2 Min.',
+            summary: [
+              'Die drei Scrum-Artefakte sind Product Backlog (Commitment: Product Goal), Sprint Backlog (Commitment: Sprint Goal) und Increment (Commitment: Definition of Done).',
+              'Ein gepflegtes Product Backlog folgt oft DEEP (Detailed appropriately, Estimated, Emergent, Prioritized).',
+              'Die Definition of Ready (DoR) regelt, wann ein Item für das Sprint Planning hinreichend geklärt ist.',
+              'Die Definition of Done (DoD) legt verbindliche Qualitätskriterien fest, damit ein Inkrement als „fertig“ gilt.'
+            ],
+            keyTakeaway: 'DoR = Eingang in den Sprint („Gut vorbereitet?“) | DoD = Ausgang aus dem Sprint („Qualitätskriterien erfüllt?“).',
+            formulaOrRule: '3 Artefakte: Product Backlog (Product Goal) | Sprint Backlog (Sprint Goal) | Increment (Definition of Done).',
+            mcQuestions: [
+              {
+                id: '2.3-mc1',
+                difficulty: 'Leicht',
+                points: 3,
+                question: 'Welche Funktion erfüllt die „Definition of Done“ (DoD) in Scrum?',
+                options: [
+                  'Sie beschreibt, wann eine User Story ausreichend vorbereitet ist, um im Sprint Planning ausgewählt zu werden.',
+                  'Sie definiert verbindliche Qualitäts- und Abschlusskriterien, die jedes Inkrement erfüllen muss, um als fertig und potenziell auslieferbar zu gelten.',
+                  'Sie legt die Urlaubsregelung des Scrum Teams fest.',
+                  'Sie bestimmt das Gehalt des Product Owners.'
+                ],
+                correctIndex: 1,
+                explanation: 'Die DoD sichert ein gemeinsames Qualitätsverständnis für jedes fertige Inkrement.'
+              },
+              {
+                id: '2.3-mc2',
+                difficulty: 'Mittel',
+                points: 3,
+                question: 'Wofür steht das Akronym DEEP zur Beschreibung eines gut gepflegten Product Backlogs?',
+                options: [
+                  'Detailed appropriately, Estimated, Emergent, Prioritized',
+                  'Daily, Easy, Expensive, Planned',
+                  'Design, Engineering, Execution, Production',
+                  'Defined, Evaluated, External, Permanent'
+                ],
+                correctIndex: 0,
+                explanation: 'DEEP beschreibt ein angemessen detailliertes, geschätztes, sich entwickelndes und priorisiertes Product Backlog.'
+              }
+            ],
+            openQuestion: {
+              id: '2.3-open1',
+              points: 6,
+              question: 'Grenze die „Definition of Ready (DoR)“ und die „Definition of Done (DoD)“ klar voneinander ab und nenne jeweils zwei konkrete Kriterien.',
+              modelAnswer: '• DoR (Eingang Sprint): Item klar formuliert & geschätzt, Akzeptanzkriterien definiert.\n• DoD (Abschluss Inkrement): Code-Review durchgeführt, automatisierte Tests bestanden / integriert.',
+              rubric: [
+                '2 Punkte: Abgrenzung klar formuliert',
+                '2 Punkte: Zwei passende DoR-Kriterien',
+                '2 Punkte: Zwei passende DoD-Kriterien'
+              ]
+            }
+          },
+          {
+            id: '2.4',
+            title: '2.4 Velocity, Burn-Down & Kanban-Elemente',
+            readingTime: '3 Min.',
+            summary: [
+              'Velocity misst die durchschnittlich pro Sprint abgeschlossene Arbeit (z. B. in Story Points) als Richtwert für Planung und Prognose.',
+              'Burn-Down-Charts zeigen verbleibenden Aufwand über die Zeit (Sprint- oder Release-Ebene).',
+              'Kanban visualisiert den Workflow (z. B. To Do, In Progress, Done) und begrenzt parallele Arbeit über WIP-Limits.',
+              'WIP-Limits machen Engpässe sichtbar und senken Kontextwechsel sowie Durchlaufzeiten.'
+            ],
+            keyTakeaway: 'Velocity = Historischer Team-Durchschnitt für Planung | WIP-Limit = Begrenzung laufender Arbeit gegen Staus.',
+            formulaOrRule: 'Durchschnittliche Velocity = Summe abgeschlossener Story Points ÷ Anzahl betrachteter Sprints.',
+            mcQuestions: [
+              {
+                id: '2.4-mc1',
+                difficulty: 'Leicht',
+                points: 3,
+                question: 'Wozu dient ein Work-in-Progress-Limit (WIP-Limit) auf einem Kanban-Board?',
+                options: [
+                  'Es legt fest, wie viele Überstunden das Team pro Woche machen darf.',
+                  'Es begrenzt die Anzahl gleichzeitig bearbeiteter Aufgaben pro Spalte, um Engpässe sichtbar machen und Kontextwechsel zu reduzieren.',
+                  'Es bestimmt den Verkaufspreis der Software.',
+                  'Es ersetzt vollständig das Product Backlog.'
+                ],
+                correctIndex: 1,
+                explanation: 'WIP-Limits verhindern zu viele parallele Aufgaben und decken Engpässe im Fluss auf.'
+              },
+              {
+                id: '2.4-mc2',
+                difficulty: 'Mittel',
+                points: 3,
+                question: 'Warum sollte die Velocity eines Scrum-Teams nicht als Kennzahl zum Vergleich mit einem anderen Scrum-Team genutzt werden?',
+                options: [
+                  'Weil Story Points teamindividuelle Schätzgrößen sind und jedes Team eine eigene „Done“-Definition sowie eigene Maßstäbe hat.',
+                  'Weil Velocity nur in Wasserfallprojekten berechnet wird.',
+                  'Weil Story Points immer in Euro umgerechnet werden müssen.',
+                  'Weil Velocity nach jedem Sprint auf null gesetzt wird.'
+                ],
+                correctIndex: 0,
+                explanation: 'Story Points und DoD sind teamindividuell; ein Fremdvergleich verzerrt die Aussage.'
+              }
+            ],
+            openQuestion: {
+              id: '2.4-open1',
+              points: 6,
+              question: 'Ein Team hat in drei Sprints 24, 30 und 27 Story Points abgeschlossen. Wie hoch ist die durchschnittliche Velocity und wofür nutzt der Product Owner diesen Wert?',
+              modelAnswer: 'Durchschnittliche Velocity: (24 + 30 + 27) / 3 = 27 Story Points/Sprint.\nNutzen: Orientierungsrahmen für Sprint-Planung und Release-Prognosen (angepasst an Kapazität/Änderungen).',
+              rubric: [
+                '2 Punkte: Rechenweg und Ergebnis (27) korrekt',
+                '4 Punkte: Sinnvolle Verwendung für Planung/Prognose erläutert'
+              ]
+            }
+          }
+        ]
+      },
+      {
+        id: 'L3',
+        number: 3,
+        title: 'Agiles Portfolio- und Projektmanagement',
+        subtitle: 'Skalierung (SAFe, LeSS, Nexus), Schätzverfahren & Priorisierung',
+        sections: [
+          {
+            id: '3.1',
+            title: '3.1 Skalierte Frameworks & Agiles PPM',
+            readingTime: '3 Min.',
+            summary: [
+              'Wenn viele Teams an einem Produkt oder Portfolio arbeiten, entstehen Abhängigkeiten zwischen Teams, Architektur und Strategie.',
+              'Skalierungsansätze wie Scrum of Scrums, Nexus (für Scrum-Teams), LeSS (Large-Scale Scrum) und SAFe (Scaled Agile Framework) koordinieren mehrere Teams.',
+              'Agiles Portfolio- und Projektmanagement verbindet Unternehmensstrategie und Budget mit laufenden Wertströmen (Value Streams) statt starrer Mehrjahres-Projektpläne.'
+            ],
+            keyTakeaway: 'Skalierung soll Koordination erleichtern, ohne unnötige Bürokratie aufzubauen – „Keep teams small and aligned“.',
+            formulaOrRule: 'Portfolio-Steuerung: Strategische Ziele → Priorisierte Wertströme/Initiativen → Kontinuierliche Budget- und Scope-Anpassung.',
+            mcQuestions: [
+              {
+                id: '3.1-mc1',
+                difficulty: 'Leicht',
+                points: 3,
+                question: 'Welches Ziel verfolgen skalierte agile Frameworks wie LeSS, Nexus oder SAFe in erster Linie?',
+                options: [
+                  'Die Abschaffung aller Product Backlogs zugunsten eines starren Wasserfallplans.',
+                  'Die Koordination und Ausrichtung mehrerer Teams auf ein gemeinsames Produkt oder Wertströme bei gleichzeitiger Wahrung von Agilität.',
+                  'Die Verdopplung der Meeting-Dauer für jedes einzelne Teammitglied.',
+                  'Die vollständige Trennung von Entwicklung und Fachbereich.'
+                ],
+                correctIndex: 1,
+                explanation: 'Skalierte Ansätze helfen, Abhängigkeiten zwischen mehreren Teams abzustimmen und den Fokus auf Wertschöpfung zu halten.'
+              },
+              {
+                id: '3.1-mc2',
+                difficulty: 'Mittel',
+                points: 3,
+                question: 'Was kennzeichnet agiles Projekt- und Portfoliomanagement im Vergleich zum klassischen Multiprojektmanagement?',
+                options: [
+                  'Budgets und Prioritäten werden regelmäßig anhand von Wertbeitrag und aktuellem Lernfortschritt angepasst statt einmalig starr festgelegt.',
+                  'Alle Projekte laufen exakt gleich lang und dürfen niemals neu priorisiert werden.',
+                  'Auf eine strategische Ausrichtung wird komplett verzichtet.',
+                  'Statusberichte ersetzen lauffähige Ergebnisse.'
+                ],
+                correctIndex: 0,
+                explanation: 'Agiles PPM steuert dynamisch nach Wert, Kapazität und aktuellem Erkenntnisstand.'
+              }
+            ],
+            openQuestion: {
+              id: '3.1-open1',
+              points: 6,
+              question: 'Nenne zwei Risiken, die entstehen, wenn ein Unternehmen agile Methoden unreflektiert auf viele Teams skaliert, und wie man ihnen begegnet.',
+              modelAnswer: '1. Koordinations-Overhead / Abstimmungsstau → Gegenmittel: klare Schnittstellen, gemeinsame Ziele, kurze Synchronisationen.\n2. Verlust an Team-Eigenverantwortung durch zu viele Prozesse/Hierarchien → Gegenmittel: Fokus auf Wertströme und Selbstorganisation.',
+              rubric: [
+                '3 Punkte: Erstes Skalierungsrisiko + Gegenmaßnahme',
+                '3 Punkte: Zweites Skalierungsrisiko + Gegenmaßnahme'
+              ]
+            }
+          },
+          {
+            id: '3.2',
+            title: '3.2 Aufwandsschätzung & Priorisierung (Story Points, Planning Poker, WSJF)',
+            readingTime: '3 Min.',
+            summary: [
+              'Story Points schätzen den relativen Aufwand (Komplexität, Umfang, Unsicherheit) im Vergleich zu einer Referenz-Story – nicht in exakten Mannstunden.',
+              'Planning Poker nutzt Schätzkarten (oft Fibonacci-ähnliche Werte), um Anker-Effekte zu vermeiden und Diskussionen über Annahmen auszulösen.',
+              'Zur Priorisierung dienen u. a. Geschäftswert, Risiko/Kosten des Wartens (Cost of Delay) und WSJF (Weighted Shortest Job First).'
+            ],
+            keyTakeaway: 'Story Points = Relativer Aufwand (kein Personenstunden-Versprechen) | WSJF = Cost of Delay geteilt durch Job Size/Duration.',
+            formulaOrRule: 'WSJF = Cost of Delay (CoD) ÷ Job Duration / Size (hoher WSJF → zuerst umsetzen).',
+            mcQuestions: [
+              {
+                id: '3.2-mc1',
+                difficulty: 'Mittel',
+                points: 3,
+                question: 'Worin liegt der Hauptvorteil von Story Points gegenüber reinen Schätzungen in Personenstunden?',
+                options: [
+                  'Story Points bilden relativen Aufwand (Komplexität, Risiko, Umfang) ab und vermeiden Scheingenauigkeit in Stunden.',
+                  'Ein Story Point entspricht gesetzlich exakt 8 Arbeitsstunden.',
+                  'Story Points machen jede Rücksprache im Team überflüssig.',
+                  'Story Points werden ausschließlich vom Kunden vergeben.'
+                ],
+                correctIndex: 0,
+                explanation: 'Relative Schätzungen reduzieren Scheingenauigkeit und fördern den Austausch über Komplexität und Unsicherheit.'
+              },
+              {
+                id: '3.2-mc2',
+                difficulty: 'Schwer',
+                points: 3,
+                question: 'Was bedeutet ein vergleichsweise hoher WSJF-Wert (Weighted Shortest Job First) für ein Backlog-Item?',
+                options: [
+                  'Das Item sollte möglichst weit nach hinten verschoben werden.',
+                  'Das Item bietet im Verhältnis zur Umsetzungsdauer hohen Nutzen / geringe Verzögerungskosten und sollte bevorzugt früh umgesetzt werden.',
+                  'Das Item hat keinen geschäftlichen Wert.',
+                  'Das Item ist automatisch ein Bug.'
+                ],
+                correctIndex: 1,
+                explanation: 'WSJF priorisiert Aufgaben mit hohem Cost of Delay bei relativ kurzer Dauer zuerst.'
+              }
+            ],
+            openQuestion: {
+              id: '3.2-open1',
+              points: 6,
+              question: 'Erkläre kurz den Ablauf und Nutzen von Planning Poker sowie die Formel für WSJF.',
+              modelAnswer: '• Planning Poker: Team diskutiert ein Backlog-Item, wählt verdeckt Schätzkarten, deckt gleichzeitig auf und klärt bei großen Abweichungen die unterschiedlichen Annahmen.\n• WSJF = Cost of Delay / Job Size (oder Duration): priorisiert hohen Wert bei kurzem Aufwand.',
+              rubric: [
+                '3 Punkte: Ablauf & Nutzen von Planning Poker erklärt',
+                '3 Punkte: WSJF-Formel & Priorisierungslogik korrekt dargestellt'
+              ]
+            }
+          }
+        ]
+      },
+      {
+        id: 'L4',
+        number: 4,
+        title: 'Agiles Anforderungs- und IT-Architekturmanagement',
+        subtitle: 'User Stories, INVEST, Story Mapping, Emergent Architecture & Technical Debt',
+        sections: [
+          {
+            id: '4.1',
+            title: '4.1 User Stories, INVEST, Epics & Story Mapping',
+            readingTime: '3 Min.',
+            summary: [
+              'User Stories beschreiben Anforderungen aus Nutzersicht: „Als [Rolle] möchte ich [Ziel], um [Nutzen]“ – ergänzt durch Akzeptanzkriterien.',
+              'Das INVEST-Kriterium hilft beim Zuschnitt guter Stories: Independent, Negotiable, Valuable, Estimable, Small, Testable.',
+              'Große Vorhaben (Epics) werden in kleinere Stories zerlegt; User Story Mapping ordnet Aktivitäten entlang der Nutzerreise und schneidet Releases horizontal.'
+            ],
+            keyTakeaway: 'Eine gute User Story ist ein Gesprächsanlass (Card, Conversation, Confirmation) mit klarem Nutzwert und testbaren Akzeptanzkriterien.',
+            formulaOrRule: 'INVEST: Independent · Negotiable · Valuable · Estimable · Small · Testable.',
+            mcQuestions: [
+              {
+                id: '4.1-mc1',
+                difficulty: 'Leicht',
+                points: 3,
+                question: 'Wofür steht das „V“ und das „T“ im INVEST-Kriterium für User Stories?',
+                options: [
+                  'Versionable und Technical',
+                  'Valuable (wertvoll) und Testable (prüfbar/testbar)',
+                  'Visible und Temporary',
+                  'Valid und Traditional'
+                ],
+                correctIndex: 1,
+                explanation: 'INVEST steht für Independent, Negotiable, Valuable, Estimable, Small und Testable.'
+              },
+              {
+                id: '4.1-mc2',
+                difficulty: 'Mittel',
+                points: 3,
+                question: 'Wozu dient User Story Mapping im agilen Anforderungsmanagement?',
+                options: [
+                  'Zum Ersetzen aller Unit-Tests durch manuelle Klickprotokolle.',
+                  'Zur Strukturierung von Anforderungen entlang des Nutzerflusses und zum Schneiden sinnvoller Release-Slices.',
+                  'Zur Festlegung der Datenbank-Lizenzen.',
+                  'Zur Zeiterfassung der einzelnen Entwickler.'
+                ],
+                correctIndex: 1,
+                explanation: 'Story Mapping verbindet Nutzerjourney und Priorisierung zu nachvollziehbaren Release-Schnitten.'
+              }
+            ],
+            openQuestion: {
+              id: '4.1-open1',
+              points: 6,
+              question: 'Formuliere eine User Story nach dem Standardmuster inklusive zwei konkreter Akzeptanzkriterien und erkläre, was „Small“ und „Testable“ aus INVEST bedeuten.',
+              modelAnswer: 'Story: Als Kundin möchte ich meine Rechnung als PDF herunterladen, um sie für die Buchhaltung abzulegen.\nAkzeptanzkriterien: (1) PDF öffnet sich fehlerfrei mit Rechnungsnummer; (2) Download funktioniert nur für eigene Rechnungen.\n• Small: In einem Sprint umsetzbar.\n• Testable: Eindeutig überprüfbar, ob erfüllt oder nicht.',
+              rubric: [
+                '2 Punkte: User Story + 2 Akzeptanzkriterien vorhanden',
+                '4 Punkte: „Small“ und „Testable“ sinnvoll erläutert'
+              ]
+            }
+          },
+          {
+            id: '4.2',
+            title: '4.2 Evolutionäre Architektur, Refactoring & Technical Debt',
+            readingTime: '3 Min.',
+            summary: [
+              'Agile Architektur setzt auf „just enough upfront design“ und evolutionäre (emergente) Weiterentwicklung statt starrer Vollarchitektur vorab.',
+              'Refactoring verbessert die interne Code- und Designstruktur, ohne das beobachtbare Verhalten zu verändern.',
+              'Technische Schulden (Technical Debt) entstehen durch bewusste Abkürzungen oder veraltete Strukturen und erhöhen langfristig den Änderungsaufwand („Zinsen“).'
+            ],
+            keyTakeaway: 'Technische Schulden sind wie Finanzschulden: Kurzfristig sparen sie Zeit, langfristig bremsen sie jedes neue Feature durch „Zinsen“.',
+            formulaOrRule: 'Evolutionäre Architektur: Tragfähige Leitplanken (Fitness Functions / Prinzipien) + kontinuierliches Refactoring statt Big Design Up Front.',
+            mcQuestions: [
+              {
+                id: '4.2-mc1',
+                difficulty: 'Leicht',
+                points: 3,
+                question: 'Was versteht man unter „Refactoring“ in der agilen Softwareentwicklung?',
+                options: [
+                  'Das komplette Neuprogrammieren einer Anwendung in einer anderen Programmiersprache.',
+                  'Die Umstrukturierung des internen Codes zur Verbesserung von Lesbarkeit/Wartbarkeit ohne Änderung des externen Verhaltens.',
+                  'Das Löschen aller automatisierten Tests vor dem Release.',
+                  'Das Hinzufügen neuer Fachfunktionen ohne Tests.'
+                ],
+                correctIndex: 1,
+                explanation: 'Refactoring verbessert die interne Struktur, während das äußere Verhalten erhalten bleibt.'
+              },
+              {
+                id: '4.2-mc2',
+                difficulty: 'Mittel',
+                points: 3,
+                question: 'Welche Folge haben unkontrolliert wachsende technische Schulden (Technical Debt) typischerweise?',
+                options: [
+                  'Sinkende Fehlerquoten und schnellere Umsetzung neuer Features.',
+                  'Steigenden Wartungs- und Änderungsaufwand sowie höhere Fehleranfälligkeit bei künftigen Anpassungen.',
+                  'Automatische Reduktion der Serverkosten auf null.',
+                  'Keine Auswirkung auf künftige Sprints.'
+                ],
+                correctIndex: 1,
+                explanation: 'Technische Schulden wirken wie Zinsen: Änderungen werden langsamer und fehleranfälliger.'
+              }
+            ],
+            openQuestion: {
+              id: '4.2-open1',
+              points: 6,
+              question: 'Erkläre den Begriff „Technical Debt“ und nenne zwei Wege, wie ein agiles Team technische Schulden im Griff behält.',
+              modelAnswer: 'Technical Debt = Kosten/Mehraufwand durch suboptimale technische Lösungen oder aufgeschobene Verbesserungen.\nMaßnahmen: (1) Laufendes Refactoring & feste Kapazität für Schuldenabbau einplanen; (2) Qualitätsregeln in der Definition of Done und automatisierten Tests verankern.',
+              rubric: [
+                '2 Punkte: Technical Debt korrekt erklärt',
+                '4 Punkte: Zwei konkrete Maßnahmen zur Steuerung genannt'
+              ]
+            }
+          }
+        ]
+      },
+      {
+        id: 'L5',
+        number: 5,
+        title: 'Agiles Testen',
+        subtitle: 'Testpyramide, Agile Testing Quadrants, TDD, BDD & Akzeptanztests',
+        sections: [
+          {
+            id: '5.1',
+            title: '5.1 Testpyramide & Agile Testing Quadrants',
+            readingTime: '3 Min.',
+            summary: [
+              'Qualitätssicherung ist Teamaufgabe („Whole-Team-Approach“) und begleitet den gesamten Entwicklungsprozess statt erst am Ende zu testen.',
+              'Die Testpyramide empfiehlt viele schnelle, isolierte Unit-Tests unten, weniger Service-/Integrationstests in der Mitte und wenige, gezielte UI-/End-to-End-Tests oben.',
+              'Die Agile Testing Quadrants ordnen Tests nach Unterstützung des Teams vs. Produktkritik sowie fachlicher vs. technischer Ausrichtung.'
+            ],
+            keyTakeaway: 'Viele schnelle Unit-Tests unten, gezielte UI-Tests oben – so bleibt Feedback schnell und die Pipeline stabil.',
+            formulaOrRule: 'Testpyramide (von unten nach oben): Unit-Tests (breit, schnell) → Integration/Service → UI/E2E (schmal, gezielt).',
+            mcQuestions: [
+              {
+                id: '5.1-mc1',
+                difficulty: 'Leicht',
+                points: 3,
+                question: 'Warum sollten in der Testpyramide deutlich mehr Unit-Tests als End-to-End-UI-Tests vorhanden sein?',
+                options: [
+                  'Weil Unit-Tests meist schneller, günstiger und stabiler laufen und Fehler früh lokalisieren.',
+                  'Weil UI-Tests in agilen Projekten verboten sind.',
+                  'Weil Unit-Tests die Datenbank automatisch sichern.',
+                  'Weil UI-Tests keine Fehler finden können.'
+                ],
+                correctIndex: 0,
+                explanation: 'Unit-Tests geben schnelles, präzises Feedback; komplexe UI-Tests sind langsamer und anfälliger.'
+              },
+              {
+                id: '5.1-mc2',
+                difficulty: 'Mittel',
+                points: 3,
+                question: 'Was beschreibt der „Whole-Team-Approach“ beim agilen Testen?',
+                options: [
+                  'Nur der externe Tester ist für Qualität verantwortlich.',
+                  'Das gesamte Team trägt gemeinsam Verantwortung für Qualität, Testbarkeit und das Einhalten der Qualitätskriterien.',
+                  'Tests werden erst nach Projektabschluss durchgeführt.',
+                  'Entwickler schreiben grundsätzlich keine eigenen Tests.'
+                ],
+                correctIndex: 1,
+                explanation: 'Qualität ist gemeinsame Verantwortung des gesamten Teams.'
+              }
+            ],
+            openQuestion: {
+              id: '5.1-open1',
+              points: 6,
+              question: 'Beschreibe den Aufbau der Testpyramide und erkläre kurz, warum eine umgekehrte Pyramide („Eistüte“ mit vielen UI-Tests) problematisch ist.',
+              modelAnswer: 'Aufbau: Basis aus vielen Unit-Tests, mittlere Schicht Service-/Integrationstests, Spitze aus wenigen UI-/E2E-Tests.\nEistüten-Problem: Viele UI-Tests sind langsam, teuer in der Pflege und oft „flaky“ (instabil), was schnelle Releases bremst.',
+              rubric: [
+                '3 Punkte: Schichten der Testpyramide korrekt beschrieben',
+                '3 Punkte: Nachteile vieler UI-Tests (Geschwindigkeit/Wartung/Instabilität) erläutert'
+              ]
+            }
+          },
+          {
+            id: '5.2',
+            title: '5.2 TDD, BDD & Akzeptanzkriterien',
+            readingTime: '2 Min.',
+            summary: [
+              'Test-Driven Development (TDD) folgt dem Zyklus Red → Green → Refactor: Zuerst schlägt ein kleiner Test fehl, dann wird minimaler Code geschrieben, danach sauber refaktoriert.',
+              'Behavior-Driven Development (BDD) formuliert erwartetes Verhalten gemeinsam mit Fachseite/PO/QA (z. B. Given–When–Then), um Missverständnisse früh zu klären.'
+            ],
+            keyTakeaway: 'TDD steuert sauberes, testbares Design im Code; BDD schärft das gemeinsame Fachverständnis vor der Umsetzung.',
+            formulaOrRule: 'TDD-Zyklus: Red (fehlschlagender Test) → Green (passender Code) → Refactor (Struktur verbessern).',
+            mcQuestions: [
+              {
+                id: '5.2-mc1',
+                difficulty: 'Leicht',
+                points: 3,
+                question: 'Welche Reihenfolge beschreibt den klassischen TDD-Zyklus korrekt?',
+                options: [
+                  'Refactor → Green → Red',
+                  'Red → Green → Refactor',
+                  'Green → Red → Deploy',
+                  'Test → Release → Plan'
+                ],
+                correctIndex: 1,
+                explanation: 'Bei TDD entsteht zuerst ein fehlschlagender Test (Red), dann die Umsetzung (Green) und schließlich das Refactoring.'
+              },
+              {
+                id: '5.2-mc2',
+                difficulty: 'Mittel',
+                points: 3,
+                question: 'Welchen Nutzen bringt Behavior-Driven Development (BDD) im Zusammenspiel von Fachbereich, Entwicklung und Testing?',
+                options: [
+                  'Es schafft ein gemeinsames, verständliches Bild des erwarteten Verhaltens (z. B. über Szenarien) und reduziert Missverständnisse.',
+                  'Es ersetzt jede Kommunikation zwischen Product Owner und Team.',
+                  'Es macht Code-Reviews überflüssig.',
+                  'Es gilt nur für Hardware-Projekte.'
+                ],
+                correctIndex: 0,
+                explanation: 'BDD fördert eine gemeinsame Sprache über das gewünschte Systemverhalten.'
+              }
+            ],
+            openQuestion: {
+              id: '5.2-open1',
+              points: 6,
+              question: 'Erkläre die drei Schritte des TDD-Zyklus (Red, Green, Refactor) und grenze TDD kurz von BDD ab.',
+              modelAnswer: '• Red: Kleinen automatisierten Test schreiben, der zunächst fehlschlägt.\n• Green: Gerade so viel Code schreiben, dass der Test besteht.\n• Refactor: Code und Tests aufräumen, ohne Verhalten zu ändern.\nAbgrenzung: TDD fokussiert technisches Design auf Code-/Unit-Ebene, BDD das gemeinsame Fachverhalten auf Szenario-/Akzeptanzebene.',
+              rubric: [
+                '3 Punkte: Red, Green, Refactor korrekt erklärt',
+                '3 Punkte: Abgrenzung TDD vs. BDD nachvollziehbar'
+              ]
+            }
+          }
+        ]
+      },
+      {
+        id: 'L6',
+        number: 6,
+        title: 'Agile Delivery and Deployment',
+        subtitle: 'CI/CD, DevOps, Release-Strategien & No-Frills Software Engineering',
+        sections: [
+          {
+            id: '6.1',
+            title: '6.1 Continuous Integration, Delivery & Deployment (CI/CD) & DevOps',
+            readingTime: '3 Min.',
+            summary: [
+              'Continuous Integration (CI) integriert Codeänderungen häufig (täglich/mehrmals täglich) in den Hauptzweig und prüft sie automatisiert durch Build und Tests.',
+              'Continuous Delivery hält Software jederzeit releasefähig; Continuous Deployment rollt geprüfte Änderungen automatisiert in Produktion aus.',
+              'DevOps verbindet Entwicklung (Dev) und Betrieb (Ops) durch gemeinsame Verantwortung, Automatisierung, Observability und kurze Feedbackwege.'
+            ],
+            keyTakeaway: 'CI = häufiges Integrieren & automatisches Testen | Delivery = jederzeit releasefähig | Deployment = automatischer Livegang.',
+            formulaOrRule: 'Delivery vs. Deployment: Continuous Delivery (freigegeben/auslieferbereit) vs. Continuous Deployment (automatisch produktiv).',
+            mcQuestions: [
+              {
+                id: '6.1-mc1',
+                difficulty: 'Mittel',
+                points: 3,
+                question: 'Was ist der zentrale Unterschied zwischen Continuous Delivery und Continuous Deployment?',
+                options: [
+                  'Bei Continuous Delivery wird jede Änderung automatisch und ohne Freigabeschritt produktiv geschaltet; bei Continuous Deployment nie.',
+                  'Bei Continuous Delivery ist die Software jederzeit potenziell auslieferbar (Release-Entscheidung kann manuell/geschäftlich erfolgen), bei Continuous Deployment erfolgt der Produktiv-Rollout vollautomatisch nach erfolgreicher Pipeline.',
+                  'Continuous Integration gehört nicht zu CI/CD.',
+                  'Es gibt keinen Unterschied.'
+                ],
+                correctIndex: 1,
+                explanation: 'Continuous Deployment automatisiert den eigentlichen Produktiv-Rollout nach bestandener Pipeline, während Continuous Delivery die ständige Releasefähigkeit sicherstellt.'
+              },
+              {
+                id: '6.1-mc2',
+                difficulty: 'Leicht',
+                points: 3,
+                question: 'Welches Ziel verfolgt DevOps in der agilen Softwareentwicklung?',
+                options: [
+                  'Strikte Abschottung zwischen Entwicklung und IT-Betrieb.',
+                  'Enge Zusammenarbeit von Entwicklung und Betrieb, Automatisierung und schnelles Feedback über den gesamten Lebenszyklus.',
+                  'Verzicht auf Monitoring und Logging im Produktivbetrieb.',
+                  'Nur einmal im Jahr ein Release durchzuführen.'
+                ],
+                correctIndex: 1,
+                explanation: 'DevOps baut Silos zwischen Dev und Ops ab und beschleunigt sichere Auslieferung und Betrieb.'
+              }
+            ],
+            openQuestion: {
+              id: '6.1-open1',
+              points: 6,
+              question: 'Erläutere die Begriffe Continuous Integration, Continuous Delivery und Continuous Deployment und nenne zwei Vorteile einer automatisierten Deployment-Pipeline.',
+              modelAnswer: '• CI: Häufiges Zusammenführen von Code mit automatischem Build/Tests.\n• Continuous Delivery: Code jederzeit in auslieferbarem Zustand.\n• Continuous Deployment: Automatischer Rollout geprüfter Releases in Produktion.\nVorteile: Schnellere Releases/Feedback, weniger manuelle Fehler/Risiko pro Release.',
+              rubric: [
+                '4 Punkte: CI, Continuous Delivery und Continuous Deployment klar unterschieden',
+                '2 Punkte: Zwei Vorteile automatisierter Pipelines genannt'
+              ]
+            }
+          },
+          {
+            id: '6.2',
+            title: '6.2 Release-Strategien & No-Frills Software Engineering',
+            readingTime: '3 Min.',
+            summary: [
+              'Moderne Release-Techniken wie Feature Toggles (Feature Flags), Blue-Green Deployments und Canary Releases senken das Risiko bei Live-Schaltungen und ermöglichen schnelle Rollbacks.',
+              '„No-Frills Software Engineering“ mahnt dazu, unnötigen Ballast, Über-Engineering und Schein-Komplexität wegzulassen und sich auf das zu konzentrieren, was echten Nutzen stiftet.'
+            ],
+            keyTakeaway: 'Feature Toggles & Canary/Blue-Green entkoppeln Deployment von Release und begrenzen Risiko; No-Frills vermeidet unnötigen Ballast.',
+            formulaOrRule: 'Risikoarmes Releasen: Feature Toggles + Canary/Blue-Green + Monitoring/Rollback → kleine Schritte statt Big-Bang-Release.',
+            mcQuestions: [
+              {
+                id: '6.2-mc1',
+                difficulty: 'Mittel',
+                points: 3,
+                question: 'Welchen Vorteil bieten Feature Toggles (Feature Flags) bei Auslieferungen?',
+                options: [
+                  'Funktionen können bereits produktiv deployed werden und gezielt (z. B. für einzelne Nutzer/Gruppen) aktiviert oder deaktiviert werden, ohne neuen Code auszurollen.',
+                  'Sie ersetzen vollständig alle Tests.',
+                  'Sie verhindern, dass Datenbanken gesichert werden müssen.',
+                  'Sie funktionieren nur bei Wasserfallprojekten.'
+                ],
+                correctIndex: 0,
+                explanation: 'Feature Toggles trennen technisches Deployment und fachliche Freischaltung und erlauben schnelle Abschaltung bei Problemen.'
+              },
+              {
+                id: '6.2-mc2',
+                difficulty: 'Leicht',
+                points: 3,
+                question: 'Was beschreibt der Gedanke „No-Frills Software Engineering“ am treffendsten?',
+                options: [
+                  'Verzicht auf unnötigen Overhead und überladene Features zugunsten pragmatischer, wertstiftender Lösungen.',
+                  'Verzicht auf jede Form von Qualitätssicherung.',
+                  'Maximale Komplexität schon im ersten Prototyp.',
+                  'Ausschließlicher Einsatz von Handarbeit ohne Automatisierung.'
+                ],
+                correctIndex: 0,
+                explanation: 'No-Frills steht für pragmatische Einfachheit ohne überflüssigen Schnickschnack.'
+              }
+            ],
+            openQuestion: {
+              id: '6.2-open1',
+              points: 6,
+              question: 'Erkläre, wie ein Canary Release funktioniert und warum es das Betriebsrisiko gegenüber einem Big-Bang-Release senkt.',
+              modelAnswer: 'Beim Canary Release wird eine neue Version zunächst nur für einen kleinen Teil des Traffics/der Nutzer freigeschaltet. Metriken und Fehler werden beobachtet; bei Problemen sind nur wenige Nutzer betroffen und ein Rollback greift schnell, bevor der volle Traffic folgt.',
+              rubric: [
+                '3 Punkte: Funktionsweise (schrittweiser Traffic-Anteil / Monitoring) erklärt',
+                '3 Punkte: Risikoreduktion gegenüber Big-Bang-Release nachvollziehbar'
+              ]
+            }
+          }
+        ]
+      }
+    ];
+
+    function defaultState() {
+      return {
+        darkMode: window.matchMedia && window.matchMedia('(prefers-color-scheme: dark)').matches,
+        view: 'dashboard',
+        activeLessonId: 'L1',
+        activeSectionId: '1.1',
+        startedSectionQuizzes: {},
+        completedSectionQuizzes: {},
+        readSections: {},
+        mcAnswers: {},
+        errorQueue: {},
+        openAnswers: {},
+        examState: {
+          active: false,
+          startedAt: null,
+          durationSec: 45 * 60,
+          questionIds: [],
+          openQuestionIds: [],
+          answers: {},
+          submitted: false,
+          scorePoints: 0,
+          scScorePoints: 0,
+          scMaxPoints: 0,
+          openScorePoints: 0,
+          openMaxPoints: 0,
+          maxPoints: 0
+        },
+        streakDays: 1,
+        lastActiveDate: new Date().toISOString().slice(0, 10),
+        importedPdfName: '',
+        importedPdfSnippet: ''
+      };
+    }
+
+    function loadState() {
+      try {
+        const raw = localStorage.getItem(STORAGE_KEY);
+        if (!raw) return defaultState();
+        const parsed = JSON.parse(raw);
+        const base = defaultState();
+        const today = new Date().toISOString().slice(0, 10);
+        if (parsed.lastActiveDate && parsed.lastActiveDate !== today) {
+          const prev = new Date(parsed.lastActiveDate);
+          const curr = new Date(today);
+          const diffDays = Math.round((curr - prev) / (1000 * 60 * 60 * 24));
+          parsed.streakDays = diffDays === 1 ? (parsed.streakDays || 1) + 1 : 1;
+          parsed.lastActiveDate = today;
+        }
+        const mergedExam = { ...base.examState, ...(parsed.examState || {}) };
+        if (
+          (mergedExam.questionIds && mergedExam.questionIds.length > 0 && mergedExam.questionIds.length !== EXAM_SC_COUNT) ||
+          (mergedExam.openQuestionIds && mergedExam.openQuestionIds.length > 0 && mergedExam.openQuestionIds.length !== EXAM_OPEN_COUNT)
+        ) {
+          mergedExam.active = false;
+          mergedExam.submitted = false;
+          mergedExam.questionIds = [];
+          mergedExam.openQuestionIds = [];
+        }
+        return {
+          ...base,
+          ...parsed,
+          examState: mergedExam
+        };
+      } catch (e) {
+        return defaultState();
+      }
+    }
+
+    let state = loadState();
+    let examTimerInterval = null;
+    let resultModalPayload = null;
+
+    function saveState() {
+      try {
+        localStorage.setItem(STORAGE_KEY, JSON.stringify(state));
+      } catch (e) {}
+    }
+
+    function applyTheme() {
+      document.documentElement.classList.toggle('dark', !!state.darkMode);
+    }
+
+    function openResultModal(payload) {
+      resultModalPayload = payload;
+      render();
+    }
+
+    function closeResultModal() {
+      resultModalPayload = null;
+      render();
+    }
+
+    // =========================================================================
+    // STATISTIK- & PROZENT-BERECHNUNG
+    // =========================================================================
+    function getAllMcQuestions() {
+      const list = [];
+      for (const lesson of COURSE_DATA) {
+        for (const sec of lesson.sections) {
+          for (const mc of sec.mcQuestions) {
+            list.push({ ...mc, sectionId: sec.id, sectionTitle: sec.title, lessonId: lesson.id, lessonNumber: lesson.number, lessonTitle: lesson.title });
+          }
+        }
+      }
+      return list;
+    }
+
+    function getAllOpenQuestions() {
+      const list = [];
+      for (const lesson of COURSE_DATA) {
+        for (const sec of lesson.sections) {
+          if (sec.openQuestion) {
+            list.push({ ...sec.openQuestion, sectionId: sec.id, sectionTitle: sec.title, lessonId: lesson.id, lessonNumber: lesson.number, lessonTitle: lesson.title });
+          }
+        }
+      }
+      return list;
+    }
+
+    function getNextSection(currentLessonId, currentSectionId) {
+      const flat = [];
+      for (const l of COURSE_DATA) {
+        for (const s of l.sections) {
+          flat.push({ lessonId: l.id, sectionId: s.id, title: s.title });
+        }
+      }
+      const idx = flat.findIndex(x => x.lessonId === currentLessonId && x.sectionId === currentSectionId);
+      return idx >= 0 && idx + 1 < flat.length ? flat[idx + 1] : null;
+    }
+
+    function getLessonStats(lesson) {
+      const secIds = lesson.sections.map(s => s.id);
+      const readCount = secIds.filter(id => state.readSections[id]).length;
+      const readPct = secIds.length ? Math.round((readCount / secIds.length) * 100) : 0;
+
+      const mcs = lesson.sections.flatMap(s => s.mcQuestions);
+      const mcAnswered = mcs.filter(q => state.mcAnswers[q.id]).length;
+      const mcCorrect = mcs.filter(q => state.mcAnswers[q.id]?.correct).length;
+      const mcPct = mcs.length ? Math.round((mcCorrect / mcs.length) * 100) : 0;
+
+      const opens = lesson.sections.map(s => s.openQuestion).filter(Boolean);
+      const openEarned = opens.reduce((sum, q) => sum + (state.openAnswers[q.id]?.earnedPoints || 0), 0);
+      const openMax = opens.reduce((sum, q) => sum + q.points, 0);
+      const openPct = openMax ? Math.round((openEarned / openMax) * 100) : 0;
+
+      const combinedPct = Math.round(readPct * 0.4 + mcPct * 0.4 + openPct * 0.2);
+
+      let statusLabel = 'Startbereit';
+      let statusColor = 'text-slate-600 dark:text-slate-400 bg-slate-200/70 dark:bg-slate-800';
+      let barColor = 'bg-slate-500';
+      if (combinedPct >= 80) {
+        statusLabel = 'Prüfungsreif';
+        statusColor = 'text-emerald-700 dark:text-emerald-300 bg-emerald-100 dark:bg-emerald-900/40';
+        barColor = 'bg-emerald-500';
+      } else if (combinedPct >= 50) {
+        statusLabel = 'Auf Kurs';
+        statusColor = 'text-blue-700 dark:text-blue-300 bg-blue-100 dark:bg-blue-900/40';
+        barColor = 'bg-blue-600';
+      } else if (combinedPct > 0) {
+        statusLabel = 'Nachholbedarf';
+        statusColor = 'text-amber-700 dark:text-amber-300 bg-amber-100 dark:bg-amber-900/40';
+        barColor = 'bg-amber-500';
+      }
+
+      return {
+        readCount,
+        readTotal: secIds.length,
+        readPct,
+        mcAnswered,
+        mcCorrect,
+        mcTotal: mcs.length,
+        mcPct,
+        openEarned,
+        openMax,
+        openPct,
+        combinedPct,
+        statusLabel,
+        statusColor,
+        barColor
+      };
+    }
+
+    function getGlobalStats() {
+      const lessonStats = COURSE_DATA.map(l => ({ lesson: l, stats: getLessonStats(l) }));
+      const overallPct = lessonStats.length
+        ? Math.round(lessonStats.reduce((s, item) => s + item.stats.combinedPct, 0) / lessonStats.length)
+        : 0;
+
+      const allMc = getAllMcQuestions();
+      const totalMcAnswers = allMc.reduce((sum, q) => sum + (state.mcAnswers[q.id]?.attempts || 0), 0);
+      const totalMcCorrectAttempts = allMc.reduce((sum, q) => sum + (state.mcAnswers[q.id]?.correctAttempts || 0), 0);
+      const accuracyPct = totalMcAnswers ? Math.round((totalMcCorrectAttempts / totalMcAnswers) * 100) : 0;
+
+      const byDifficulty = ['Leicht', 'Mittel', 'Schwer'].map(diff => {
+        const items = allMc.filter(q => q.difficulty === diff);
+        const solvedRight = items.filter(q => state.mcAnswers[q.id]?.correct).length;
+        const pct = items.length ? Math.round((solvedRight / items.length) * 100) : 0;
+        return { diff, solvedRight, total: items.length, pct };
+      });
+
+      const activeErrors = Object.entries(state.errorQueue).filter(([, v]) => v && v.cleanStreak < 2);
+      const allOpen = getAllOpenQuestions();
+      const openEarnedTotal = allOpen.reduce((s, q) => s + (state.openAnswers[q.id]?.earnedPoints || 0), 0);
+      const openMaxTotal = allOpen.reduce((s, q) => s + q.points, 0);
+
+      const weakest = [...lessonStats].sort((a, b) => a.stats.combinedPct - b.stats.combinedPct)[0];
+
+      return {
+        lessonStats,
+        overallPct,
+        accuracyPct,
+        totalMcAnswers,
+        byDifficulty,
+        openErrorCount: activeErrors.length,
+        openEarnedTotal,
+        openMaxTotal,
+        weakest
+      };
+    }
+
+    // =========================================================================
+    // AUTOMATISCHE RUBRIK-VORBEWERTUNG FÜR OFFENE FRAGEN
+    // =========================================================================
+    function extractKeywords(text) {
+      const stopWords = new Set([
+        'und', 'oder', 'die', 'der', 'das', 'den', 'dem', 'des', 'ein', 'eine', 'einer', 'einem',
+        'ist', 'sind', 'wird', 'werden', 'mit', 'von', 'für', 'auf', 'im', 'in', 'an', 'als',
+        'auch', 'nicht', 'nur', 'sowie', 'durch', 'bei', 'nach', 'vor', 'über', 'unter', 'punkt',
+        'punkte', 'korrekt', 'genannt', 'erklärt', 'beschrieben', 'verglichen', 'darstellt', 'vorhanden',
+        'abgrenzung', 'klar', 'formuliert', 'zwei', 'drei', 'vier', 'alle', 'je', 'inkl'
+      ]);
+      return ((text || '').toLowerCase().match(/[a-zäöüß0-9-]{3,}/g) || [])
+        .map(w => w.replace(/^-+|-+$/g, ''))
+        .filter(w => w.length >= 3 && !stopWords.has(w));
+    }
+
+    function autoEvaluateOpenQuestion(oq, answerText) {
+      const cleaned = (answerText || '').trim().toLowerCase();
+      if (!cleaned) {
+        return { checkedRubric: [], earnedPoints: 0, statusMessage: 'Bitte zuerst eine Antwort ins Textfeld eingeben.' };
+      }
+
+      const answerWords = new Set(extractKeywords(cleaned));
+      const matchedIndices = [];
+
+      oq.rubric.forEach((rubricLine, idx) => {
+        const kw = extractKeywords(rubricLine);
+        const hits = kw.filter(w => {
+          if (answerWords.has(w)) return true;
+          const prefix = w.slice(0, Math.max(4, w.length - 2));
+          return Array.from(answerWords).some(aw => aw.startsWith(prefix) || w.startsWith(aw.slice(0, Math.max(4, aw.length - 2))));
+        });
+        const threshold = kw.length >= 3 ? 2 : 1;
+        if (hits.length >= threshold || (cleaned.length >= 50 && hits.length >= 1)) {
+          matchedIndices.push(idx);
+        }
+      });
+
+      const earnedPoints = calculatePointsFromRubric(matchedIndices, oq.rubric, oq.points);
+      return {
+        checkedRubric: matchedIndices,
+        earnedPoints,
+        statusMessage: `${matchedIndices.length} von ${oq.rubric.length} Rubrik-Kriterien erkannt (${earnedPoints}/${oq.points} Punkte).`
+      };
+    }
+
+    function calculatePointsFromRubric(indices, rubricList, maxPoints) {
+      let earned = 0;
+      indices.forEach(i => {
+        const line = rubricList[i] || '';
+        const match = line.match(/(\d+)\s*Punkt/i);
+        earned += match ? parseInt(match[1], 10) : Math.round(maxPoints / rubricList.length);
+      });
+      return Math.min(maxPoints, earned);
+    }
+
+    // =========================================================================
+    // AKTIONEN
+    // =========================================================================
+    function setView(view) {
+      resultModalPayload = null;
+      state.view = view;
+      saveState();
+      render();
+    }
+
+    function selectSection(lessonId, sectionId) {
+      resultModalPayload = null;
+      state.activeLessonId = lessonId;
+      state.activeSectionId = sectionId;
+      state.view = 'learn';
+      saveState();
+      render();
+    }
+
+    function startSectionQuiz(sectionId) {
+      state.startedSectionQuizzes[sectionId] = true;
+      saveState();
+      render();
+    }
+
+    function pauseOrResetSectionQuiz(sectionId) {
+      state.startedSectionQuizzes[sectionId] = false;
+      saveState();
+      render();
+    }
+
+    function finishSectionQuiz(lessonId, sectionId) {
+      const lesson = COURSE_DATA.find(l => l.id === lessonId);
+      const section = lesson?.sections.find(s => s.id === sectionId);
+      if (!section) return;
+
+      if (section.openQuestion) {
+        const oq = section.openQuestion;
+        const textarea = document.getElementById('open-textarea-' + oq.id);
+        const currentText = textarea ? textarea.value : (state.openAnswers[oq.id]?.text || '');
+        const prevOpen = state.openAnswers[oq.id] || { text: '', checkedRubric: [], earnedPoints: 0, maxPoints: oq.points, revealed: false, autoChecked: false, statusMessage: '' };
+        if (currentText.trim().length > 0 && !prevOpen.autoChecked) {
+          const auto = autoEvaluateOpenQuestion(oq, currentText);
+          state.openAnswers[oq.id] = {
+            ...prevOpen,
+            text: currentText,
+            maxPoints: oq.points,
+            revealed: true,
+            checkedRubric: auto.checkedRubric,
+            earnedPoints: auto.earnedPoints,
+            autoChecked: true,
+            statusMessage: auto.statusMessage
+          };
+        }
+      }
+
+      const mcMax = section.mcQuestions.reduce((s, q) => s + q.points, 0);
+      const mcEarned = section.mcQuestions.reduce((s, q) => s + (state.mcAnswers[q.id]?.correct ? q.points : 0), 0);
+      const mcCorrect = section.mcQuestions.filter(q => state.mcAnswers[q.id]?.correct).length;
+
+      const openMax = section.openQuestion ? section.openQuestion.points : 0;
+      const openEarned = section.openQuestion ? (state.openAnswers[section.openQuestion.id]?.earnedPoints || 0) : 0;
+
+      const totalEarned = mcEarned + openEarned;
+      const totalMax = mcMax + openMax;
+      const pct = totalMax ? Math.round((totalEarned / totalMax) * 100) : 0;
+      const nextSec = getNextSection(lesson.id, section.id);
+
+      state.completedSectionQuizzes[sectionId] = {
+        earnedPoints: totalEarned,
+        maxPoints: totalMax,
+        pct,
+        passed: pct >= PASS_PERCENT,
+        mcCorrect,
+        mcTotal: section.mcQuestions.length,
+        mcEarned,
+        mcMax,
+        openEarned,
+        openMax,
+        finishedAt: new Date().toLocaleTimeString('de-DE', { hour: '2-digit', minute: '2-digit' })
+      };
+      state.readSections[sectionId] = true;
+      saveState();
+
+      const updatedLessonStats = getLessonStats(lesson);
+      const updatedGlobal = getGlobalStats();
+
+      openResultModal({
+        kind: 'section',
+        title: `Abschnitts-Quiz · ${section.title}`,
+        subtitle: `Lektion ${lesson.number}: ${lesson.title}`,
+        scorePoints: totalEarned,
+        maxPoints: totalMax,
+        pct,
+        passed: pct >= PASS_PERCENT,
+        scores: [
+          { label: 'Single Choice', value: `${mcEarned} / ${mcMax} Pkt. (${mcCorrect}/${section.mcQuestions.length} richtig)` },
+          { label: 'Offene Frage', value: `${openEarned} / ${openMax} Pkt.` },
+          { label: `Lektion ${lesson.number} gesamt`, value: `${updatedLessonStats.combinedPct}%` },
+          { label: 'Gesamt-Fortschritt', value: `${updatedGlobal.overallPct}%` }
+        ],
+        sectionId: section.id,
+        nextSection: nextSec
+      });
+    }
+
+    function retakeSectionQuiz(sectionId) {
+      resultModalPayload = null;
+      delete state.completedSectionQuizzes[sectionId];
+      state.startedSectionQuizzes[sectionId] = true;
+      saveState();
+      render();
+    }
+
+    function toggleSectionRead(sectionId) {
+      state.readSections[sectionId] = !state.readSections[sectionId];
+      saveState();
+      render();
+    }
+
+    function answerMc(mcId, selectedIndex, correctIndex) {
+      const isCorrect = selectedIndex === correctIndex;
+      const prev = state.mcAnswers[mcId] || { attempts: 0, correctAttempts: 0, streak: 0 };
+      const nextStreak = isCorrect ? prev.streak + 1 : 0;
+
+      state.mcAnswers[mcId] = {
+        selectedIndex,
+        correct: isCorrect,
+        attempts: prev.attempts + 1,
+        correctAttempts: prev.correctAttempts + (isCorrect ? 1 : 0),
+        streak: nextStreak
+      };
+
+      if (!isCorrect) {
+        const errPrev = state.errorQueue[mcId] || { wrongCount: 0, cleanStreak: 0 };
+        state.errorQueue[mcId] = {
+          wrongCount: errPrev.wrongCount + 1,
+          cleanStreak: 0
+        };
+      } else if (state.errorQueue[mcId]) {
+        const nextClean = (state.errorQueue[mcId].cleanStreak || 0) + 1;
+        if (nextClean >= 2) {
+          delete state.errorQueue[mcId];
+        } else {
+          state.errorQueue[mcId].cleanStreak = nextClean;
+        }
+      }
+
+      saveState();
+      render();
+    }
+
+    function updateOpenText(openId, text) {
+      const prev = state.openAnswers[openId] || { checkedRubric: [], earnedPoints: 0, maxPoints: 6, revealed: false, autoChecked: false, statusMessage: '' };
+      state.openAnswers[openId] = { ...prev, text };
+      saveState();
+    }
+
+    function toggleOpenReveal(openId, maxPoints) {
+      const oq = getAllOpenQuestions().find(q => q.id === openId);
+      const prev = state.openAnswers[openId] || { text: '', checkedRubric: [], earnedPoints: 0, maxPoints, revealed: false, autoChecked: false, statusMessage: '' };
+      const nextRevealed = !prev.revealed;
+
+      let checkedRubric = prev.checkedRubric || [];
+      let earnedPoints = prev.earnedPoints || 0;
+      let autoChecked = prev.autoChecked || false;
+      let statusMessage = prev.statusMessage || '';
+
+      if (nextRevealed && oq && (prev.text || '').trim().length > 0 && !autoChecked) {
+        const auto = autoEvaluateOpenQuestion(oq, prev.text);
+        checkedRubric = auto.checkedRubric;
+        earnedPoints = auto.earnedPoints;
+        autoChecked = true;
+        statusMessage = auto.statusMessage;
+      }
+
+      state.openAnswers[openId] = {
+        ...prev,
+        maxPoints,
+        revealed: nextRevealed,
+        checkedRubric,
+        earnedPoints,
+        autoChecked,
+        statusMessage
+      };
+      saveState();
+      render();
+    }
+
+    function runAutoCheckNow(openId, maxPoints) {
+      const oq = getAllOpenQuestions().find(q => q.id === openId);
+      if (!oq) return;
+      const textarea = document.getElementById('open-textarea-' + openId);
+      const currentText = textarea ? textarea.value : (state.openAnswers[openId]?.text || '');
+      const prev = state.openAnswers[openId] || { text: '', checkedRubric: [], earnedPoints: 0, maxPoints, revealed: true, autoChecked: false, statusMessage: '' };
+      const auto = autoEvaluateOpenQuestion(oq, currentText);
+
+      state.openAnswers[openId] = {
+        ...prev,
+        text: currentText,
+        maxPoints,
+        revealed: true,
+        checkedRubric: auto.checkedRubric,
+        earnedPoints: auto.earnedPoints,
+        autoChecked: true,
+        statusMessage: auto.statusMessage
+      };
+      saveState();
+      render();
+    }
+
+    function toggleRubricItem(openId, idx) {
+      const oq = getAllOpenQuestions().find(q => q.id === openId);
+      if (!oq) return;
+      const prev = state.openAnswers[openId] || { text: '', checkedRubric: [], earnedPoints: 0, maxPoints: oq.points, revealed: true, autoChecked: true, statusMessage: '' };
+      const set = new Set(prev.checkedRubric || []);
+      if (set.has(idx)) set.delete(idx);
+      else set.add(idx);
+
+      const arr = Array.from(set);
+      const earned = calculatePointsFromRubric(arr, oq.rubric, oq.points);
+
+      state.openAnswers[openId] = {
+        ...prev,
+        maxPoints: oq.points,
+        checkedRubric: arr,
+        earnedPoints: earned,
+        autoChecked: true,
+        statusMessage: `Manuell aktualisiert: ${arr.length} von ${oq.rubric.length} Kriterien (${earned}/${oq.points} Punkte).`
+      };
+      saveState();
+      render();
+    }
+
+    function startExamSimulation() {
+      resultModalPayload = null;
+      const allMc = getAllMcQuestions();
+      const allOpen = getAllOpenQuestions();
+
+      const shuffledSc = [...allMc].sort(() => Math.random() - 0.5).slice(0, EXAM_SC_COUNT);
+      const shuffledOpen = [...allOpen].sort(() => Math.random() - 0.5).slice(0, EXAM_OPEN_COUNT);
+
+      const scMax = shuffledSc.reduce((s, q) => s + q.points, 0);
+      const openMax = shuffledOpen.reduce((s, q) => s + q.points, 0);
+
+      state.examState = {
+        active: true,
+        startedAt: Date.now(),
+        durationSec: 45 * 60,
+        questionIds: shuffledSc.map(q => q.id),
+        openQuestionIds: shuffledOpen.map(q => q.id),
+        answers: {},
+        submitted: false,
+        scorePoints: 0,
+        scScorePoints: 0,
+        scMaxPoints: scMax,
+        openScorePoints: 0,
+        openMaxPoints: openMax,
+        maxPoints: scMax + openMax
+      };
+      state.view = 'exam';
+      saveState();
+      startExamTimer();
+      render();
+    }
+
+    function selectExamAnswer(mcId, optionIdx) {
+      if (state.examState.submitted) return;
+      state.examState.answers[mcId] = optionIdx;
+      saveState();
+      render();
+    }
+
+    function submitExamSimulation() {
+      const allMc = getAllMcQuestions();
+      const mcMap = Object.fromEntries(allMc.map(q => [q.id, q]));
+      const allOpen = getAllOpenQuestions();
+      const openMap = Object.fromEntries(allOpen.map(q => [q.id, q]));
+
+      const activeScIds = (state.examState.questionIds || []).slice(0, EXAM_SC_COUNT);
+      const activeOpenIds = (state.examState.openQuestionIds || []).slice(0, EXAM_OPEN_COUNT);
+
+      let scScore = 0;
+      let scMax = 0;
+      let scCorrectCount = 0;
+
+      for (const qId of activeScIds) {
+        const q = mcMap[qId];
+        if (!q) continue;
+        scMax += q.points;
+        const chosen = state.examState.answers[qId];
+        if (chosen !== undefined) {
+          const isRight = chosen === q.correctIndex;
+          if (isRight) {
+            scScore += q.points;
+            scCorrectCount += 1;
+          }
+          answerMc(qId, chosen, q.correctIndex);
+        }
+      }
+
+      let openScore = 0;
+      let openMax = 0;
+
+      for (const oId of activeOpenIds) {
+        const oq = openMap[oId];
+        if (!oq) continue;
+        openMax += oq.points;
+
+        const textarea = document.getElementById('open-textarea-' + oq.id);
+        const currentText = textarea ? textarea.value : (state.openAnswers[oq.id]?.text || '');
+        const prevOpen = state.openAnswers[oq.id] || { text: '', checkedRubric: [], earnedPoints: 0, maxPoints: oq.points, revealed: false, autoChecked: false, statusMessage: '' };
+
+        if (currentText.trim().length > 0 && !prevOpen.autoChecked) {
+          const auto = autoEvaluateOpenQuestion(oq, currentText);
+          state.openAnswers[oq.id] = {
+            ...prevOpen,
+            text: currentText,
+            maxPoints: oq.points,
+            revealed: true,
+            checkedRubric: auto.checkedRubric,
+            earnedPoints: auto.earnedPoints,
+            autoChecked: true,
+            statusMessage: auto.statusMessage
+          };
+        } else if (currentText.trim().length > 0 && !prevOpen.revealed) {
+          state.openAnswers[oq.id] = {
+            ...prevOpen,
+            text: currentText,
+            revealed: true
+          };
+        }
+
+        openScore += (state.openAnswers[oq.id]?.earnedPoints || 0);
+      }
+
+      const totalScore = scScore + openScore;
+      const totalMax = scMax + openMax;
+      const pct = totalMax ? Math.round((totalScore / totalMax) * 100) : 0;
+
+      state.examState.questionIds = activeScIds;
+      state.examState.openQuestionIds = activeOpenIds;
+      state.examState.submitted = true;
+      state.examState.active = false;
+      state.examState.scScorePoints = scScore;
+      state.examState.scMaxPoints = scMax;
+      state.examState.openScorePoints = openScore;
+      state.examState.openMaxPoints = openMax;
+      state.examState.scorePoints = totalScore;
+      state.examState.maxPoints = totalMax;
+      stopExamTimer();
+      saveState();
+
+      const updatedGlobal = getGlobalStats();
+
+      openResultModal({
+        kind: 'exam',
+        title: 'Klausur-Simulation · Finale Scores',
+        subtitle: `${activeScIds.length} Single-Choice-Fragen + ${activeOpenIds.length} offene Fragen`,
+        scorePoints: totalScore,
+        maxPoints: totalMax,
+        pct,
+        passed: pct >= PASS_PERCENT,
+        scores: [
+          { label: 'Single Choice', value: `${scScore} / ${scMax} Pkt. (${scCorrectCount}/${activeScIds.length} richtig)` },
+          { label: 'Offene Fragen', value: `${openScore} / ${openMax} Pkt.` },
+          { label: 'SC-Trefferquote gesamt', value: `${updatedGlobal.accuracyPct}%` },
+          { label: 'Gesamt-Fortschritt', value: `${updatedGlobal.overallPct}%` }
+        ]
+      });
+    }
+
+    function startExamTimer() {
+      stopExamTimer();
+      examTimerInterval = setInterval(() => {
+        if (!state.examState.active || state.examState.submitted) {
+          stopExamTimer();
+          return;
+        }
+        const elapsed = Math.floor((Date.now() - state.examState.startedAt) / 1000);
+        if (elapsed >= state.examState.durationSec) {
+          submitExamSimulation();
+        } else {
+          const el = document.getElementById('exam-timer-display');
+          if (el) {
+            const rem = state.examState.durationSec - elapsed;
+            const m = String(Math.floor(rem / 60)).padStart(2, '0');
+            const s = String(rem % 60).padStart(2, '0');
+            el.textContent = `${m}:${s}`;
+          }
+        }
+      }, 1000);
+    }
+
+    function stopExamTimer() {
+      if (examTimerInterval) {
+        clearInterval(examTimerInterval);
+        examTimerInterval = null;
+      }
+    }
+
+    async function handlePdfUpload(event) {
+      const file = event.target.files?.[0];
+      if (!file || !window.pdfjsLib) return;
+      try {
+        const buf = await file.arrayBuffer();
+        const pdf = await window.pdfjsLib.getDocument({ data: buf }).promise;
+        let text = '';
+        const pagesToRead = Math.min(pdf.numPages, 3);
+        for (let p = 1; p <= pagesToRead; p++) {
+          const page = await pdf.getPage(p);
+          const content = await page.getTextContent();
+          text += content.items.map(i => i.str).join(' ') + '\n';
+        }
+        state.importedPdfName = file.name;
+        state.importedPdfSnippet = text.trim().slice(0, 600);
+        saveState();
+        render();
+      } catch (err) {
+        state.importedPdfName = `${file.name} (Lesefehler)`;
+        render();
+      }
+    }
+
+    function resetAllProgress() {
+      localStorage.removeItem(STORAGE_KEY);
+      stopExamTimer();
+      resultModalPayload = null;
+      state = defaultState();
+      applyTheme();
+      render();
+    }
+
+    // =========================================================================
+    // ERGEBNIS-POPUP (MODAL)
+    // =========================================================================
+    function renderResultModal() {
+      if (!resultModalPayload) return '';
+      const m = resultModalPayload;
+
+      return `
+        <div class="fixed inset-0 z-50 flex items-center justify-center p-4 bg-slate-950/70 backdrop-blur-sm" role="dialog" aria-modal="true">
+          <div class="w-full max-w-lg rounded-2xl bg-white dark:bg-slate-900 border-2 ${m.passed ? 'border-emerald-500/60' : 'border-rose-500/60'} shadow-2xl overflow-hidden">
+            <div class="p-5 sm:p-6 ${m.passed ? 'bg-emerald-50/80 dark:bg-emerald-950/30' : 'bg-rose-50/80 dark:bg-rose-950/30'} border-b border-slate-200 dark:border-slate-800 flex items-start justify-between gap-3">
+              <div>
+                <div class="text-xs font-bold uppercase tracking-wider ${m.passed ? 'text-emerald-700 dark:text-emerald-300' : 'text-rose-700 dark:text-rose-300'}">
+                  ${m.passed ? '✓ Bestanden (≥ 50%)' : '✕ Unter 50% – weiter üben'}
+                </div>
+                <h2 class="text-lg sm:text-xl font-extrabold mt-0.5">${m.title}</h2>
+                <p class="text-xs text-slate-600 dark:text-slate-400 mt-0.5">${m.subtitle}</p>
+              </div>
+              <button type="button" onclick="closeResultModal()" class="px-2.5 py-1 rounded-lg text-xs font-bold bg-white/90 dark:bg-slate-800 border border-slate-200 dark:border-slate-700 hover:bg-slate-100 dark:hover:bg-slate-700">
+                ✕
+              </button>
+            </div>
+
+            <div class="p-5 sm:p-6 space-y-4">
+              <div class="flex items-center justify-between p-4 rounded-xl bg-slate-100 dark:bg-slate-950 border border-slate-200 dark:border-slate-800">
+                <div>
+                  <div class="text-xs font-medium text-slate-500 dark:text-slate-400">Finale Gesamtpunkte</div>
+                  <div class="text-2xl sm:text-3xl font-extrabold mt-0.5">${m.scorePoints} <span class="text-base font-semibold text-slate-400">/ ${m.maxPoints} Pkt.</span></div>
+                </div>
+                <div class="text-right">
+                  <div class="text-xs font-medium text-slate-500 dark:text-slate-400">Prozent</div>
+                  <div class="text-2xl sm:text-3xl font-extrabold ${m.passed ? 'text-emerald-600 dark:text-emerald-400' : 'text-rose-600 dark:text-rose-400'}">${m.pct}%</div>
+                </div>
+              </div>
+
+              <div class="grid grid-cols-1 sm:grid-cols-2 gap-2.5 text-xs">
+                ${m.scores.map(item => `
+                  <div class="p-3 rounded-xl bg-slate-50 dark:bg-slate-950/70 border border-slate-200 dark:border-slate-800">
+                    <div class="text-slate-500 dark:text-slate-400">${item.label}</div>
+                    <div class="font-bold text-sm mt-0.5 text-slate-900 dark:text-slate-100">${item.value}</div>
+                  </div>
+                `).join('')}
+              </div>
+
+              <div class="flex flex-wrap items-center justify-end gap-2 pt-2 border-t border-slate-200 dark:border-slate-800">
+                ${m.kind === 'exam' ? `
+                  <button type="button" onclick="startExamSimulation()" class="px-4 py-2 rounded-lg text-xs font-bold bg-blue-600 hover:bg-blue-700 text-white transition">
+                    ▶ Neues Quiz starten
+                  </button>
+                ` : ''}
+                ${m.kind === 'section' ? `
+                  <button type="button" onclick="retakeSectionQuiz('${m.sectionId}')" class="px-3.5 py-2 rounded-lg text-xs font-bold bg-slate-100 dark:bg-slate-800 border border-slate-300 dark:border-slate-700 hover:bg-slate-200 dark:hover:bg-slate-700 transition">
+                    ↻ Wiederholen
+                  </button>
+                  ${m.nextSection ? `
+                    <button type="button" onclick="selectSection('${m.nextSection.lessonId}', '${m.nextSection.sectionId}')" class="px-3.5 py-2 rounded-lg text-xs font-bold bg-blue-600 hover:bg-blue-700 text-white transition">
+                      Nächster Abschnitt (${m.nextSection.sectionId}) →
+                    </button>
+                  ` : ''}
+                ` : ''}
+                <button type="button" onclick="setView('dashboard')" class="px-3.5 py-2 rounded-lg text-xs font-bold bg-slate-800 dark:bg-slate-700 text-white hover:bg-slate-900 transition">
+                  Statistik
+                </button>
+                <button type="button" onclick="closeResultModal()" class="px-4 py-2 rounded-lg text-xs font-bold bg-emerald-600 hover:bg-emerald-700 text-white transition">
+                  Antworten ansehen
+                </button>
+              </div>
+            </div>
+          </div>
+        </div>
+      `;
+    }
+
+    // =========================================================================
+    // RENDERING
+    // =========================================================================
+    function renderTopBar(global) {
+      const navBtn = (id, label, badge = '') => {
+        const active = state.view === id;
+        return `
+          <button onclick="setView('${id}')" class="px-3 py-1.5 rounded-lg text-sm font-medium transition flex items-center gap-1.5 ${
+            active
+              ? 'bg-blue-600 text-white shadow-sm'
+              : 'bg-white dark:bg-slate-900 text-slate-700 dark:text-slate-300 border border-slate-200 dark:border-slate-800 hover:bg-slate-100 dark:hover:bg-slate-800'
+          }">
+            <span>${label}</span>
+            ${badge ? `<span class="px-1.5 py-0.5 text-xs rounded-full ${active ? 'bg-white/20 text-white' : 'bg-rose-100 dark:bg-rose-900/40 text-rose-700 dark:text-rose-300'}">${badge}</span>` : ''}
+          </button>
+        `;
+      };
+
+      return `
+        <header class="sticky top-0 z-20 bg-white/90 dark:bg-slate-900/90 backdrop-blur border-b border-slate-200 dark:border-slate-800">
+          <div class="max-w-6xl mx-auto px-4 py-3 flex flex-wrap items-center justify-between gap-3">
+            <div>
+              <div class="text-xs font-semibold uppercase tracking-wider text-blue-600 dark:text-blue-400">IU Academy · DLBWIWTMAS01</div>
+              <h1 class="text-lg sm:text-xl font-bold tracking-tight">Agile Softwareentwicklung Trainer</h1>
+            </div>
+            <div class="flex flex-wrap items-center gap-2">
+              ${navBtn('dashboard', 'Statistik & Übersicht')}
+              ${navBtn('learn', 'Lektionen (1–6)')}
+              ${navBtn('errors', 'Fehler-Trainer', global.openErrorCount > 0 ? String(global.openErrorCount) : '')}
+              ${navBtn('exam', 'Klausur-Check')}
+              <button onclick="state.darkMode = !state.darkMode; applyTheme(); saveState(); render();" class="px-3 py-1.5 rounded-lg text-sm font-medium bg-slate-100 dark:bg-slate-800 border border-slate-200 dark:border-slate-700 hover:bg-slate-200 dark:hover:bg-slate-700 transition" title="Theme wechseln">
+                ${state.darkMode ? '☀️ Hell' : '🌙 Dunkel'}
+              </button>
+            </div>
+          </div>
+        </header>
+      `;
+    }
+
+    function renderDashboard(global) {
+      const readinessColor = global.overallPct >= PASS_PERCENT ? 'text-emerald-600 dark:text-emerald-400' : 'text-amber-600 dark:text-amber-400';
+
+      return `
+        <div class="space-y-6">
+          <div class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-4">
+            <div class="bg-white dark:bg-slate-900 p-4 rounded-xl border border-slate-200 dark:border-slate-800">
+              <div class="text-xs font-medium text-slate-500 dark:text-slate-400">Gesamt-Fortschritt (Exam Readiness)</div>
+              <div class="mt-1 flex items-baseline justify-between">
+                <span class="text-3xl font-extrabold ${readinessColor}">${global.overallPct}%</span>
+                <span class="text-xs text-slate-500">Ziel: ≥ ${PASS_PERCENT}%</span>
+              </div>
+              <div class="mt-3 w-full h-2.5 bg-slate-200 dark:bg-slate-800 rounded-full overflow-hidden">
+                <div class="h-full bg-blue-600 transition-all duration-300" style="width: ${global.overallPct}%"></div>
+              </div>
+            </div>
+
+            <div class="bg-white dark:bg-slate-900 p-4 rounded-xl border border-slate-200 dark:border-slate-800">
+              <div class="text-xs font-medium text-slate-500 dark:text-slate-400">Single-Choice-Trefferquote</div>
+              <div class="mt-1 flex items-baseline justify-between">
+                <span class="text-3xl font-extrabold text-blue-600 dark:text-blue-400">${global.accuracyPct}%</span>
+                <span class="text-xs text-slate-500">${global.totalMcAnswers} Versuche</span>
+              </div>
+              <div class="mt-3 w-full h-2.5 bg-slate-200 dark:bg-slate-800 rounded-full overflow-hidden">
+                <div class="h-full bg-emerald-500 transition-all duration-300" style="width: ${global.accuracyPct}%"></div>
+              </div>
+            </div>
+
+            <div class="bg-white dark:bg-slate-900 p-4 rounded-xl border border-slate-200 dark:border-slate-800">
+              <div class="text-xs font-medium text-slate-500 dark:text-slate-400">Offene Fragen (Auto-/Rubrik-Punkte)</div>
+              <div class="mt-1 flex items-baseline justify-between">
+                <span class="text-3xl font-extrabold text-indigo-600 dark:text-indigo-400">${global.openEarnedTotal} <span class="text-base font-semibold text-slate-400">/ ${global.openMaxTotal} Pkt.</span></span>
+                <span class="text-xs text-slate-500">${global.openMaxTotal ? Math.round((global.openEarnedTotal / global.openMaxTotal) * 100) : 0}%</span>
+              </div>
+              <div class="mt-3 w-full h-2.5 bg-slate-200 dark:bg-slate-800 rounded-full overflow-hidden">
+                <div class="h-full bg-indigo-500 transition-all duration-300" style="width: ${global.openMaxTotal ? Math.round((global.openEarnedTotal / global.openMaxTotal) * 100) : 0}%"></div>
+              </div>
+            </div>
+
+            <div class="bg-white dark:bg-slate-900 p-4 rounded-xl border border-slate-200 dark:border-slate-800">
+              <div class="text-xs font-medium text-slate-500 dark:text-slate-400">Lern-Streak & Fehler-Queue</div>
+              <div class="mt-1 flex items-baseline justify-between">
+                <span class="text-3xl font-extrabold text-amber-600 dark:text-amber-400">${state.streakDays} ${state.streakDays === 1 ? 'Tag' : 'Tage'}</span>
+                <span class="text-xs text-slate-500">${global.openErrorCount} offene Fehler</span>
+              </div>
+              <div class="mt-3 flex items-center justify-between text-xs">
+                <span class="text-slate-500 dark:text-slate-400 truncate">Fokus: L${global.weakest.lesson.number} (${global.weakest.stats.combinedPct}%)</span>
+                <button onclick="selectSection('${global.weakest.lesson.id}', '${global.weakest.lesson.sections[0].id}')" class="text-blue-600 dark:text-blue-400 font-semibold hover:underline">Üben →</button>
+              </div>
+            </div>
+          </div>
+
+          <div class="grid grid-cols-1 lg:grid-cols-3 gap-4">
+            <div class="lg:col-span-2 bg-white dark:bg-slate-900 p-5 rounded-xl border border-slate-200 dark:border-slate-800">
+              <h2 class="text-base font-bold mb-3">Trefferquote nach Schwierigkeitsgrad (Syntea-Mastery)</h2>
+              <div class="space-y-3">
+                ${global.byDifficulty.map(d => `
+                  <div>
+                    <div class="flex justify-between text-sm mb-1">
+                      <span class="font-medium">${d.diff}</span>
+                      <span class="text-slate-500 dark:text-slate-400">${d.solvedRight} / ${d.total} Fragen gemeistert (${d.pct}%)</span>
+                    </div>
+                    <div class="w-full h-2.5 bg-slate-200 dark:bg-slate-800 rounded-full overflow-hidden">
+                      <div class="h-full bg-blue-600 transition-all duration-300" style="width: ${d.pct}%"></div>
+                    </div>
+                  </div>
+                `).join('')}
+              </div>
+            </div>
+
+            <div class="bg-white dark:bg-slate-900 p-5 rounded-xl border border-slate-200 dark:border-slate-800 flex flex-col justify-between">
+              <div>
+                <h2 class="text-base font-bold mb-1">IU-Skript-PDF prüfen</h2>
+                <p class="text-xs text-slate-500 dark:text-slate-400 mb-3">Optional lokales Skript-PDF einlesen, um Textauszüge zu prüfen.</p>
+                <label class="block w-full cursor-pointer text-center py-2 px-3 rounded-lg border border-dashed border-slate-300 dark:border-slate-700 text-xs font-medium hover:bg-slate-50 dark:hover:bg-slate-800/60">
+                  <span>📄 PDF-Datei auswählen</span>
+                  <input type="file" accept="application/pdf" class="hidden" onchange="handlePdfUpload(event)" />
+                </label>
+                ${state.importedPdfName ? `
+                  <div class="mt-3 text-xs">
+                    <div class="font-semibold text-emerald-600 dark:text-emerald-400">Geladen: ${state.importedPdfName}</div>
+                    <p class="mt-1 text-slate-500 dark:text-slate-400 line-clamp-3">${state.importedPdfSnippet}</p>
+                  </div>
+                ` : ''}
+              </div>
+              <div class="mt-4 pt-3 border-t border-slate-200 dark:border-slate-800 flex items-center justify-between text-xs">
+                <span class="text-slate-500">Lokaler Speicher aktiv</span>
+                <button onclick="resetAllProgress()" class="text-rose-600 dark:text-rose-400 hover:underline font-medium">Fortschritt zurücksetzen</button>
+              </div>
+            </div>
+          </div>
+
+          <div class="bg-white dark:bg-slate-900 p-5 rounded-xl border border-slate-200 dark:border-slate-800">
+            <div class="flex flex-wrap items-center justify-between gap-2 mb-4">
+              <div>
+                <h2 class="text-base font-bold">Fortschritt nach Lektion (L1 – L6)</h2>
+                <p class="text-xs text-slate-500 dark:text-slate-400">Klicke auf eine Lektion, um direkt im Lernmodus zu starten.</p>
+              </div>
+              <button onclick="setView('exam')" class="px-3.5 py-2 rounded-lg bg-blue-600 hover:bg-blue-700 text-white text-xs font-semibold transition">
+                Zum Klausur-Check (11 SC + 9 Offen)
+              </button>
+            </div>
+
+            <div class="grid grid-cols-1 md:grid-cols-2 gap-4">
+              ${global.lessonStats.map(({ lesson, stats }) => `
+                <div onclick="selectSection('${lesson.id}', '${lesson.sections[0].id}')" class="cursor-pointer p-4 rounded-xl border border-slate-200 dark:border-slate-800 hover:border-blue-500 dark:hover:border-blue-500 transition bg-slate-50/60 dark:bg-slate-950/50">
+                  <div class="flex items-start justify-between gap-2">
+                    <div>
+                      <div class="text-xs font-bold text-blue-600 dark:text-blue-400">LEKTION ${lesson.number}</div>
+                      <h3 class="font-bold text-sm sm:text-base mt-0.5">${lesson.title}</h3>
+                      <p class="text-xs text-slate-500 dark:text-slate-400 mt-0.5">${lesson.subtitle}</p>
+                    </div>
+                    <span class="shrink-0 px-2.5 py-1 rounded-full text-xs font-semibold ${stats.statusColor}">${stats.statusLabel}</span>
+                  </div>
+
+                  <div class="mt-3">
+                    <div class="flex justify-between text-xs font-semibold mb-1">
+                      <span>Lektions-Fortschritt</span>
+                      <span>${stats.combinedPct}%</span>
+                    </div>
+                    <div class="w-full h-2.5 bg-slate-200 dark:bg-slate-800 rounded-full overflow-hidden">
+                      <div class="h-full ${stats.barColor} transition-all duration-300" style="width: ${stats.combinedPct}%"></div>
+                    </div>
+                  </div>
+
+                  <div class="mt-3 flex flex-wrap gap-3 text-xs text-slate-600 dark:text-slate-400">
+                    <span>📖 Abschnitte: ${stats.readCount}/${stats.readTotal} (${stats.readPct}%)</span>
+                    <span>✅ SC: ${stats.mcCorrect}/${stats.mcTotal} (${stats.mcPct}%)</span>
+                    <span>✍️ Offen: ${stats.openEarned}/${stats.openMax} Pkt.</span>
+                  </div>
+                </div>
+              `).join('')}
+            </div>
+          </div>
+        </div>
+      `;
+    }
+
+    function renderSectionQuizIntro(section) {
+      const mcCount = section.mcQuestions.length;
+      const openPts = section.openQuestion ? section.openQuestion.points : 0;
+      const totalPts = section.mcQuestions.reduce((s, q) => s + q.points, 0) + openPts;
+      const solvedMc = section.mcQuestions.filter(q => state.mcAnswers[q.id]?.correct).length;
+      const completed = state.completedSectionQuizzes[section.id];
+      const diffs = [...new Set(section.mcQuestions.map(q => q.difficulty))].join(' · ');
+
+      return `
+        <div class="bg-white dark:bg-slate-900 p-6 rounded-xl border-2 border-blue-500/30 dark:border-blue-500/40 space-y-4">
+          <div class="flex flex-wrap items-center justify-between gap-2">
+            <span class="px-2.5 py-1 rounded-md bg-blue-100 dark:bg-blue-950 text-blue-700 dark:text-blue-300 text-xs font-bold uppercase tracking-wider">
+              Syntea Quiz-Start · ${section.title}
+            </span>
+            <span class="text-xs font-semibold text-slate-500 dark:text-slate-400">Bestehensgrenze: ${PASS_PERCENT}%</span>
+          </div>
+
+          <div>
+            <h3 class="text-lg font-bold">Abschnitts-Quiz starten</h3>
+            <p class="text-xs sm:text-sm text-slate-600 dark:text-slate-400 mt-1">
+              Prüfe dein Wissen zu diesem Kapitel mit Single-Choice-Aufgaben${section.openQuestion ? ' und einer offenen Transferfrage mit Auto-Check' : ''}.
+            </p>
+          </div>
+
+          ${completed ? `
+            <div class="p-3.5 rounded-lg border ${completed.passed ? 'bg-emerald-50 dark:bg-emerald-950/30 border-emerald-300 dark:border-emerald-800 text-emerald-800 dark:text-emerald-200' : 'bg-amber-50 dark:bg-amber-950/30 border-amber-300 dark:border-amber-800 text-amber-800 dark:text-amber-200'} text-xs sm:text-sm flex flex-wrap items-center justify-between gap-2">
+              <span><strong>Letztes Ergebnis (${completed.finishedAt} Uhr):</strong> ${completed.earnedPoints}/${completed.maxPoints} Punkte (${completed.pct}%) – ${completed.passed ? 'Bestanden' : 'Nachholbedarf'}</span>
+              <span class="font-semibold">SC: ${completed.mcCorrect}/${completed.mcTotal} · Offen: ${completed.openEarned}/${completed.openMax}</span>
+            </div>
+          ` : ''}
+
+          <div class="grid grid-cols-2 sm:grid-cols-4 gap-3 text-xs">
+            <div class="p-3 rounded-lg bg-slate-50 dark:bg-slate-950 border border-slate-200 dark:border-slate-800">
+              <div class="text-slate-500">SC-Fragen</div>
+              <div class="text-base font-extrabold mt-0.5">${mcCount} Fragen</div>
+            </div>
+            <div class="p-3 rounded-lg bg-slate-50 dark:bg-slate-950 border border-slate-200 dark:border-slate-800">
+              <div class="text-slate-500">Gesamtpunkte</div>
+              <div class="text-base font-extrabold mt-0.5">${totalPts} Pkt.</div>
+            </div>
+            <div class="p-3 rounded-lg bg-slate-50 dark:bg-slate-950 border border-slate-200 dark:border-slate-800">
+              <div class="text-slate-500">Schwierigkeit</div>
+              <div class="text-xs font-bold mt-1.5">${diffs}</div>
+            </div>
+            <div class="p-3 rounded-lg bg-slate-50 dark:bg-slate-950 border border-slate-200 dark:border-slate-800">
+              <div class="text-slate-500">Aktuell richtig</div>
+              <div class="text-base font-extrabold mt-0.5 text-blue-600 dark:text-blue-400">${solvedMc}/${mcCount} SC</div>
+            </div>
+          </div>
+
+          <div class="flex flex-wrap items-center gap-3 pt-1">
+            <button type="button" onclick="startSectionQuiz('${section.id}')" class="px-5 py-2.5 rounded-xl bg-blue-600 hover:bg-blue-700 text-white text-sm font-bold shadow-sm transition">
+              ${completed ? '▶ Quiz erneut öffnen' : '▶ Quiz starten'}
+            </button>
+            <span class="text-xs text-slate-500 dark:text-slate-400">Erst nach dem Start werden die Fragen eingeblendet.</span>
+          </div>
+        </div>
+      `;
+    }
+
+    function renderLearnView() {
+      const lesson = COURSE_DATA.find(l => l.id === state.activeLessonId) || COURSE_DATA[0];
+      const section = lesson.sections.find(s => s.id === state.activeSectionId) || lesson.sections[0];
+      const lessonStats = getLessonStats(lesson);
+      const isRead = !!state.readSections[section.id];
+      const quizStarted = !!state.startedSectionQuizzes[section.id];
+
+      return `
+        <div class="grid grid-cols-1 lg:grid-cols-12 gap-6">
+          <aside class="lg:col-span-4 space-y-4">
+            <div class="bg-white dark:bg-slate-900 p-4 rounded-xl border border-slate-200 dark:border-slate-800">
+              <label class="block text-xs font-semibold uppercase tracking-wider text-slate-500 mb-2">Lektion wählen</label>
+              <select onchange="selectSection(this.value, COURSE_DATA.find(x=>x.id===this.value).sections[0].id)" class="w-full px-3 py-2 rounded-lg bg-slate-100 dark:bg-slate-800 border border-slate-200 dark:border-slate-700 text-sm font-medium">
+                ${COURSE_DATA.map(l => `<option value="${l.id}" ${l.id === lesson.id ? 'selected' : ''}>L${l.number}: ${l.title}</option>`).join('')}
+              </select>
+
+              <div class="mt-3">
+                <div class="flex justify-between text-xs font-semibold mb-1">
+                  <span>Fortschritt Lektion ${lesson.number}</span>
+                  <span>${lessonStats.combinedPct}%</span>
+                </div>
+                <div class="w-full h-2 bg-slate-200 dark:bg-slate-800 rounded-full overflow-hidden">
+                  <div class="h-full ${lessonStats.barColor}" style="width: ${lessonStats.combinedPct}%"></div>
+                </div>
+              </div>
+
+              <div class="mt-4 space-y-1.5">
+                ${lesson.sections.map(sec => {
+                  const active = sec.id === section.id;
+                  const done = !!state.readSections[sec.id];
+                  return `
+                    <button onclick="selectSection('${lesson.id}', '${sec.id}')" class="w-full text-left px-3 py-2.5 rounded-lg text-sm flex items-center justify-between gap-2 transition ${
+                      active
+                        ? 'bg-blue-600 text-white font-semibold'
+                        : 'hover:bg-slate-100 dark:hover:bg-slate-800 text-slate-700 dark:text-slate-300'
+                    }">
+                      <span class="truncate">${sec.title}</span>
+                      <span class="text-xs shrink-0">${done ? '✓' : sec.readingTime}</span>
+                    </button>
+                  `;
+                }).join('')}
+              </div>
+            </div>
+          </aside>
+
+          <section class="lg:col-span-8 space-y-6">
+            <div class="bg-white dark:bg-slate-900 p-6 rounded-xl border border-slate-200 dark:border-slate-800 space-y-4">
+              <div class="flex flex-wrap items-center justify-between gap-2">
+                <span class="text-xs font-bold uppercase tracking-wider text-blue-600 dark:text-blue-400">Lektion ${lesson.number} · ${section.readingTime}</span>
+                <button onclick="toggleSectionRead('${section.id}')" class="px-3 py-1.5 rounded-lg text-xs font-semibold border transition ${
+                  isRead
+                    ? 'bg-emerald-50 dark:bg-emerald-950/40 border-emerald-300 dark:border-emerald-800 text-emerald-700 dark:text-emerald-300'
+                    : 'bg-slate-100 dark:bg-slate-800 border-slate-200 dark:border-slate-700 text-slate-700 dark:text-slate-300'
+                }">
+                  ${isRead ? '✓ Abschnitt als gelesen markiert' : 'Als gelesen markieren'}
+                </button>
+              </div>
+
+              <h2 class="text-xl font-bold">${section.title}</h2>
+
+              <ul class="space-y-2.5 text-sm leading-relaxed text-slate-700 dark:text-slate-300 list-disc pl-5">
+                ${section.summary.map(point => `<li>${point}</li>`).join('')}
+              </ul>
+
+              <div class="p-3.5 rounded-lg bg-blue-50 dark:bg-blue-950/40 border border-blue-200 dark:border-blue-900 text-sm">
+                <span class="font-bold text-blue-800 dark:text-blue-300">Kernaussage: </span>
+                <span>${section.keyTakeaway}</span>
+              </div>
+
+              <div class="p-3 rounded-lg bg-slate-100 dark:bg-slate-800/80 text-xs font-mono text-slate-700 dark:text-slate-300">
+                ${section.formulaOrRule}
+              </div>
+            </div>
+
+            ${!quizStarted ? renderSectionQuizIntro(section) : `
+              <div class="space-y-4">
+                <div class="flex flex-wrap items-center justify-between gap-2">
+                  <h3 class="text-base font-bold">Aktives Quiz: Single Choice & Transfer</h3>
+                  <button type="button" onclick="pauseOrResetSectionQuiz('${section.id}')" class="px-3 py-1.5 rounded-lg text-xs font-semibold bg-slate-100 dark:bg-slate-800 border border-slate-200 dark:border-slate-700 hover:bg-slate-200 dark:hover:bg-slate-700 transition">
+                    ← Zur Quiz-Startansicht
+                  </button>
+                </div>
+
+                ${section.mcQuestions.map((mc, idx) => renderMcCard(mc, idx + 1)).join('')}
+                ${section.openQuestion ? renderOpenQuestionCard(section.openQuestion) : ''}
+
+                <div class="bg-white dark:bg-slate-900 p-4 rounded-xl border border-slate-200 dark:border-slate-800 flex flex-wrap items-center justify-between gap-3">
+                  <div class="text-xs text-slate-600 dark:text-slate-400">
+                    Am Ende des Quiz angekommen? Jetzt abschließen – dein Ergebnis-Fenster öffnet sich sofort.
+                  </div>
+                  <button type="button" onclick="finishSectionQuiz('${lesson.id}', '${section.id}')" class="px-5 py-2.5 rounded-xl bg-emerald-600 hover:bg-emerald-700 text-white text-sm font-bold shadow-sm transition">
+                    ✓ Quiz abschließen & auswerten
+                  </button>
+                </div>
+              </div>
+            `}
+          </section>
+        </div>
+      `;
+    }
+
+    function renderMcCard(mc, labelNum) {
+      const ans = state.mcAnswers[mc.id];
+      const err = state.errorQueue[mc.id];
+
+      return `
+        <div class="bg-white dark:bg-slate-900 p-5 rounded-xl border border-slate-200 dark:border-slate-800 space-y-3">
+          <div class="flex flex-wrap items-center justify-between gap-2 text-xs">
+            <div class="flex items-center gap-2">
+              <span class="font-bold text-blue-600 dark:text-blue-400">Frage ${labelNum}</span>
+              <span class="px-2 py-0.5 rounded bg-slate-100 dark:bg-slate-800 font-medium">${mc.difficulty}</span>
+              <span class="text-slate-500">${mc.points} Punkte</span>
+            </div>
+            ${err ? `<span class="px-2 py-0.5 rounded bg-rose-100 dark:bg-rose-900/40 text-rose-700 dark:text-rose-300 font-semibold">Im Fehler-Trainer (${err.cleanStreak}/2 richtig)</span>` : ''}
+          </div>
+
+          <p class="font-semibold text-sm sm:text-base">${mc.question}</p>
+
+          <div class="space-y-2">
+            ${mc.options.map((opt, oIdx) => {
+              let cls = 'border-slate-200 dark:border-slate-800 hover:bg-slate-50 dark:hover:bg-slate-800/70';
+              if (ans) {
+                if (oIdx === mc.correctIndex) {
+                  cls = 'border-emerald-500 bg-emerald-50 dark:bg-emerald-950/40 text-emerald-900 dark:text-emerald-200 font-medium';
+                } else if (oIdx === ans.selectedIndex && !ans.correct) {
+                  cls = 'border-rose-500 bg-rose-50 dark:bg-rose-950/40 text-rose-900 dark:text-rose-200';
+                }
+              }
+              return `
+                <button onclick="answerMc('${mc.id}', ${oIdx}, ${mc.correctIndex})" class="w-full text-left p-3 rounded-lg border text-sm transition ${cls}">
+                  ${opt}
+                </button>
+              `;
+            }).join('')}
+          </div>
+
+          ${ans ? `
+            <div class="p-3 rounded-lg text-xs sm:text-sm ${ans.correct ? 'bg-emerald-50 dark:bg-emerald-950/30 text-emerald-800 dark:text-emerald-300' : 'bg-rose-50 dark:bg-rose-950/30 text-rose-800 dark:text-rose-300'}">
+              <div class="font-bold mb-0.5">${ans.correct ? '✓ Richtig beantwortet!' : '✕ Nicht ganz – schau dir die Begründung an:'}</div>
+              <div>${mc.explanation}</div>
+            </div>
+          ` : ''}
+        </div>
+      `;
+    }
+
+    function renderOpenQuestionCard(oq, customLabel = null) {
+      const saved = state.openAnswers[oq.id] || { text: '', checkedRubric: [], earnedPoints: 0, maxPoints: oq.points, revealed: false, autoChecked: false, statusMessage: '' };
+      const checkedSet = new Set(saved.checkedRubric || []);
+      const badgeTitle = customLabel || `Offene Transferfrage (${oq.points} Punkte)`;
+
+      return `
+        <div class="bg-white dark:bg-slate-900 p-5 rounded-xl border border-slate-200 dark:border-slate-800 space-y-3">
+          <div class="flex items-center justify-between text-xs">
+            <span class="font-bold text-indigo-600 dark:text-indigo-400">${badgeTitle}</span>
+            <span class="font-semibold text-slate-600 dark:text-slate-300">Punkte: ${saved.earnedPoints || 0} / ${oq.points} ${saved.autoChecked ? '(Auto-Check)' : ''}</span>
+          </div>
+
+          <p class="font-semibold text-sm sm:text-base">${oq.question}</p>
+
+          <textarea id="open-textarea-${oq.id}" rows="4" oninput="updateOpenText('${oq.id}', this.value)" placeholder="Schreibe hier deine Stichpunkte oder Antwort für die Klausurübung..." class="w-full p-3 rounded-lg bg-slate-50 dark:bg-slate-950 border border-slate-200 dark:border-slate-800 text-sm focus:outline-none focus:ring-2 focus:ring-blue-500">${saved.text || ''}</textarea>
+
+          <div class="flex flex-wrap items-center gap-2">
+            <button type="button" onclick="toggleOpenReveal('${oq.id}', ${oq.points})" class="px-3.5 py-2 rounded-lg text-xs font-semibold bg-indigo-600 hover:bg-indigo-700 text-white transition">
+              ${saved.revealed ? 'Musterlösung & Auto-Check ausblenden' : 'Musterlösung & Auto-Check starten'}
+            </button>
+            <button type="button" onclick="runAutoCheckNow('${oq.id}', ${oq.points})" class="px-3 py-2 rounded-lg text-xs font-semibold bg-emerald-600 hover:bg-emerald-700 text-white transition">
+              Text automatisch prüfen
+            </button>
+          </div>
+
+          ${saved.statusMessage ? `
+            <div class="p-2.5 rounded-lg bg-blue-50 dark:bg-blue-950/40 border border-blue-200 dark:border-blue-900 text-xs font-medium text-blue-800 dark:text-blue-200">
+              ${saved.statusMessage}
+            </div>
+          ` : ''}
+
+          ${saved.revealed ? `
+            <div class="p-4 rounded-lg bg-slate-100 dark:bg-slate-800/80 space-y-3 text-xs sm:text-sm">
+              <div>
+                <div class="font-bold mb-1">Musterlösung:</div>
+                <pre class="whitespace-pre-wrap font-sans text-slate-700 dark:text-slate-300">${oq.modelAnswer}</pre>
+              </div>
+              <div>
+                <div class="font-bold mb-1.5">Automatisch vorbelegte Rubrik (bei Bedarf manuell anpassbar):</div>
+                <div class="space-y-1.5">
+                  ${oq.rubric.map((rLine, idx) => `
+                    <label class="flex items-start gap-2 cursor-pointer">
+                      <input type="checkbox" ${checkedSet.has(idx) ? 'checked' : ''} onchange="toggleRubricItem('${oq.id}', ${idx})" class="mt-0.5 rounded" />
+                      <span>${rLine}</span>
+                    </label>
+                  `).join('')}
+                </div>
+              </div>
+            </div>
+          ` : ''}
+        </div>
+      `;
+    }
+
+    function renderErrorsView() {
+      const allMc = getAllMcQuestions();
+      const map = Object.fromEntries(allMc.map(q => [q.id, q]));
+      const errorEntries = Object.entries(state.errorQueue)
+        .filter(([, v]) => v && v.cleanStreak < 2)
+        .map(([id, v]) => ({ q: map[id], meta: v }))
+        .filter(item => item.q);
+
+      return `
+        <div class="space-y-5">
+          <div class="bg-white dark:bg-slate-900 p-5 rounded-xl border border-slate-200 dark:border-slate-800">
+            <h2 class="text-lg font-bold">Fehler-Trainer (Smart Review)</h2>
+            <p class="text-xs sm:text-sm text-slate-500 dark:text-slate-400 mt-1">
+              Jede falsch beantwortete Frage landet hier. Beantworte sie <strong>2× hintereinander richtig</strong>, damit sie als gemeistert gilt.
+            </p>
+          </div>
+
+          ${errorEntries.length === 0 ? `
+            <div class="bg-white dark:bg-slate-900 p-8 rounded-xl border border-slate-200 dark:border-slate-800 text-center space-y-3">
+              <div class="text-2xl">🎉</div>
+              <div class="font-bold">Aktuell keine offenen Fehlerfragen!</div>
+              <p class="text-sm text-slate-500 dark:text-slate-400">Alle bisher falsch beantworteten Fragen wurden gemeistert oder noch nicht falsch beantwortet.</p>
+              <button onclick="setView('learn')" class="px-4 py-2 rounded-lg bg-blue-600 text-white text-sm font-semibold">Weiter in den Lektionen lernen</button>
+            </div>
+          ` : `
+            <div class="space-y-4">
+              ${errorEntries.map(({ q }, i) => renderMcCard(q, i + 1)).join('')}
+            </div>
+          `}
+        </div>
+      `;
+    }
+
+    function renderExamView() {
+      const es = state.examState;
+      const allMc = getAllMcQuestions();
+      const mcMap = Object.fromEntries(allMc.map(q => [q.id, q]));
+      const allOpen = getAllOpenQuestions();
+      const openMap = Object.fromEntries(allOpen.map(q => [q.id, q]));
+
+      if (!es.questionIds || es.questionIds.length !== EXAM_SC_COUNT || (!es.active && !es.submitted)) {
+        return `
+          <div class="bg-white dark:bg-slate-900 p-6 rounded-xl border-2 border-blue-500/30 dark:border-blue-500/40 space-y-4 max-w-2xl">
+            <div class="text-xs font-bold uppercase tracking-wider text-blue-600 dark:text-blue-400">Syntea Quiz-Start · Prüfungsmodus</div>
+            <h2 class="text-xl font-bold">Klausur-Check & Simulation (20 Aufgaben)</h2>
+            <p class="text-sm text-slate-600 dark:text-slate-300">
+              Starte die Klausur-Simulation mit genau <strong>${EXAM_SC_COUNT} Single-Choice-Fragen</strong> und <strong>${EXAM_OPEN_COUNT} offenen Fragen</strong> über alle 6 Lektionen.
+            </p>
+            <div class="grid grid-cols-2 sm:grid-cols-4 gap-3 text-xs">
+              <div class="p-3 rounded-lg bg-slate-50 dark:bg-slate-950 border border-slate-200 dark:border-slate-800">
+                <div class="text-slate-500">Single Choice</div>
+                <div class="text-base font-extrabold mt-0.5">${EXAM_SC_COUNT} Fragen</div>
+              </div>
+              <div class="p-3 rounded-lg bg-slate-50 dark:bg-slate-950 border border-slate-200 dark:border-slate-800">
+                <div class="text-slate-500">Offene Fragen</div>
+                <div class="text-base font-extrabold mt-0.5">${EXAM_OPEN_COUNT} Fragen</div>
+              </div>
+              <div class="p-3 rounded-lg bg-slate-50 dark:bg-slate-950 border border-slate-200 dark:border-slate-800">
+                <div class="text-slate-500">Zeitlimit</div>
+                <div class="text-base font-extrabold mt-0.5">45:00 Min.</div>
+              </div>
+              <div class="p-3 rounded-lg bg-slate-50 dark:bg-slate-950 border border-slate-200 dark:border-slate-800">
+                <div class="text-slate-500">Bestehen</div>
+                <div class="text-base font-extrabold mt-0.5">≥ ${PASS_PERCENT}%</div>
+              </div>
+            </div>
+            <button onclick="startExamSimulation()" class="px-5 py-2.5 rounded-xl bg-blue-600 hover:bg-blue-700 text-white text-sm font-bold shadow-sm transition">
+              ▶ Klausur jetzt starten (${EXAM_SC_COUNT} SC + ${EXAM_OPEN_COUNT} Offen)
+            </button>
+          </div>
+        `;
+      }
+
+      const scIds = (es.questionIds || []).slice(0, EXAM_SC_COUNT);
+      const openIds = (es.openQuestionIds || []).slice(0, EXAM_OPEN_COUNT);
+      const pct = es.maxPoints ? Math.round((es.scorePoints / es.maxPoints) * 100) : 0;
+      const elapsed = es.startedAt ? Math.floor((Date.now() - es.startedAt) / 1000) : 0;
+      const rem = Math.max(0, es.durationSec - elapsed);
+      const timerStr = `${String(Math.floor(rem / 60)).padStart(2, '0')}:${String(rem % 60).padStart(2, '0')}`;
+
+      return `
+        <div class="space-y-6">
+          <div class="bg-white dark:bg-slate-900 p-5 rounded-xl border border-slate-200 dark:border-slate-800 flex flex-wrap items-center justify-between gap-4">
+            <div>
+              <h2 class="text-lg font-bold">Klausur-Simulation (${scIds.length} Single Choice + ${openIds.length} Offen)</h2>
+              <p class="text-xs text-slate-500 dark:text-slate-400">Bestehensgrenze: ${PASS_PERCENT}% · Gesamtpunkte: ${es.maxPoints}</p>
+            </div>
+            <div class="flex items-center gap-3">
+              ${!es.submitted ? `
+                <div class="px-3 py-1.5 rounded-lg bg-slate-100 dark:bg-slate-800 font-mono text-sm font-bold" id="exam-timer-display">${timerStr}</div>
+                <button onclick="submitExamSimulation()" class="px-4 py-2 rounded-lg bg-emerald-600 hover:bg-emerald-700 text-white text-sm font-semibold">Quiz abschließen</button>
+              ` : `
+                <button onclick="startExamSimulation()" class="px-4 py-2 rounded-lg bg-blue-600 hover:bg-blue-700 text-white text-sm font-semibold">Neues Quiz starten</button>
+              `}
+            </div>
+          </div>
+
+          <div class="space-y-4">
+            <h3 class="text-base font-bold text-blue-600 dark:text-blue-400">Teil 1: Single-Choice-Fragen (${scIds.length})</h3>
+            ${scIds.map((qId, idx) => {
+              const q = mcMap[qId];
+              if (!q) return '';
+              const chosen = es.answers[qId];
+              return `
+                <div class="bg-white dark:bg-slate-900 p-5 rounded-xl border border-slate-200 dark:border-slate-800 space-y-3">
+                  <div class="flex justify-between text-xs text-slate-500">
+                    <span class="font-bold text-blue-600 dark:text-blue-400">SC-Aufgabe ${idx + 1} von ${scIds.length} · Lektion ${q.lessonNumber}</span>
+                    <span>${q.points} Punkte · ${q.difficulty}</span>
+                  </div>
+                  <p class="font-semibold text-sm sm:text-base">${q.question}</p>
+                  <div class="space-y-2">
+                    ${q.options.map((opt, oIdx) => {
+                      const isSelected = chosen === oIdx;
+                      let cls = isSelected
+                        ? 'border-blue-600 bg-blue-50 dark:bg-blue-950/40 font-medium'
+                        : 'border-slate-200 dark:border-slate-800 hover:bg-slate-50 dark:hover:bg-slate-800/70';
+                      if (es.submitted) {
+                        if (oIdx === q.correctIndex) cls = 'border-emerald-500 bg-emerald-50 dark:bg-emerald-950/40 font-semibold';
+                        else if (isSelected) cls = 'border-rose-500 bg-rose-50 dark:bg-rose-950/40';
+                      }
+                      return `
+                        <button onclick="selectExamAnswer('${qId}', ${oIdx})" class="w-full text-left p-3 rounded-lg border text-sm transition ${cls}">
+                          ${opt}
+                        </button>
+                      `;
+                    }).join('')}
+                  </div>
+                  ${es.submitted ? `<p class="text-xs text-slate-600 dark:text-slate-300 bg-slate-100 dark:bg-slate-800 p-3 rounded-lg">${q.explanation}</p>` : ''}
+                </div>
+              `;
+            }).join('')}
+          </div>
+
+          <div class="space-y-4">
+            <h3 class="text-base font-bold text-indigo-600 dark:text-indigo-400">Teil 2: Offene Klausurfragen (${openIds.length})</h3>
+            ${openIds.map((oId, idx) => {
+              const oq = openMap[oId];
+              if (!oq) return '';
+              return renderOpenQuestionCard(oq, `Offene Frage ${idx + 1} von ${openIds.length} · Lektion ${oq.lessonNumber} (${oq.points} Punkte)`);
+            }).join('')}
+          </div>
+
+          <div class="bg-white dark:bg-slate-900 p-4 rounded-xl border border-slate-200 dark:border-slate-800 flex flex-wrap items-center justify-between gap-3">
+            <div class="text-xs text-slate-600 dark:text-slate-400">
+              ${!es.submitted ? `${scIds.length} Single-Choice- und ${openIds.length} offene Fragen bearbeitet? Jetzt direkt unten abschließen.` : `Simulation beendet: ${es.scorePoints} / ${es.maxPoints} Punkte (${pct}%) · SC: ${es.scScorePoints}/${es.scMaxPoints} · Offen: ${es.openScorePoints}/${es.openMaxPoints}.`}
+            </div>
+            ${!es.submitted ? `
+              <button type="button" onclick="submitExamSimulation()" class="px-5 py-2.5 rounded-xl bg-emerald-600 hover:bg-emerald-700 text-white text-sm font-bold shadow-sm transition">
+                ✓ Quiz abschließen & auswerten
+              </button>
+            ` : `
+              <button type="button" onclick="startExamSimulation()" class="px-5 py-2.5 rounded-xl bg-blue-600 hover:bg-blue-700 text-white text-sm font-bold shadow-sm transition">
+                ▶ Neues Quiz starten
+              </button>
+            `}
+          </div>
+        </div>
+      `;
+    }
+
+    function render() {
+      applyTheme();
+      const global = getGlobalStats();
+      let bodyContent = '';
+      if (state.view === 'dashboard') bodyContent = renderDashboard(global);
+      else if (state.view === 'learn') bodyContent = renderLearnView();
+      else if (state.view === 'errors') bodyContent = renderErrorsView();
+      else if (state.view === 'exam') bodyContent = renderExamView();
+
+      document.getElementById('app').innerHTML = `
+        ${renderTopBar(global)}
+        <main class="flex-1 max-w-6xl w-full mx-auto px-4 py-6">
+          ${bodyContent}
+        </main>
+        ${renderResultModal()}
+      `;
+    }
+
+    render();
+</script>
+</body>
+</html>
